@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>开蚌大亨 · Pearl Tycoon</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#081920;--panel:#102831;--deep:#091c25;--line:#2c5155;--text:#f3f1df;--muted:#b1c7c7;--gold:#ffda8c;--mint:#83e2cc;--pink:#ff9b95;--shadow:#021014af;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 65% 0,#1b3e4325,transparent 60%),linear-gradient(155deg,#102730,var(--bg) 65%);color:var(--text);min-height:100vh}
+button{min-height:44px;border:1px solid #466561;border-radius:12px;padding:8px 15px;color:var(--text);background:linear-gradient(180deg,#24464a,#16323a);font:inherit;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,transform .16s;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--gold);background:#28565a}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+button.primary{color:#301d13;background:linear-gradient(180deg,#ffe1a1,#e9ae64);border-color:#ffe6b4;box-shadow:0 3px 0 #704d31}
+button.primary:hover:not(:disabled){background:#ffe9b4}
+button.secondary{color:#a9f2dc;background:#11342e;border-color:#327c68}
+button.quiet{color:var(--muted);background:#0d2228;border-color:#2c5055}
+button.danger{color:#ffd0c3;border-color:#875550;background:#432b2c}
+[hidden]{display:none!important}
+a{color:var(--mint)}
+h1,h2,h3,p{margin:0} h1,h2,h3{line-height:1.2} h2{font:700 1.5rem/1.2 Georgia,"Songti SC",serif} h3{font-size:1.02rem}
+small,.muted{color:var(--muted)} strong,b{font-weight:800}
+.wrap{width:min(1160px,calc(100% - 40px));margin:0 auto;padding-bottom:34px}
+header{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:22px 0 15px;border-bottom:1px solid #315350}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{width:46px;height:46px;flex:none;border-radius:50% 46% 44% 54%;background:radial-gradient(circle at 34% 29%,#fffdf2 1%,#ffd7af 15%,#b7d8cc 40%,#4b7c83 64%,#22474e 79%);box-shadow:0 0 20px #b5e5cf55,inset 0 0 0 1px #e4edd282;position:relative}
+.mark::after{content:"✦";position:absolute;right:-3px;top:-10px;color:#ffe1a1;font-size:20px}
+.brand h1{font-size:1.6rem;letter-spacing:.08em}
+.eyebrow{font:700 .71rem/1.2 Georgia,serif;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.header-actions{display:flex;gap:8px;align-items:center}
+.header-actions button{font-size:.83rem;padding-inline:12px}
+.ledger{display:flex;align-items:center;gap:0;background:#071b22;border:1px solid var(--line);border-radius:14px;white-space:nowrap;min-height:50px}
+.ledger div{display:grid;gap:0;padding:4px 14px}
+.ledger div+div{border-left:1px solid var(--line)}
+.ledger small{font-size:.64rem}.ledger b{font-size:1.04rem;line-height:1.2;color:var(--gold);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0 17px}
+nav button{display:flex;justify-content:center;align-items:center;gap:8px;position:relative;background:#102832;border-color:#27494a;white-space:nowrap;font-size:.92rem}
+nav button[aria-selected=true]{background:#234840;border-color:#66998c;color:#edffe5;box-shadow:inset 0 -3px #7cc7a5}
+.icon{color:var(--gold);font-family:Georgia,serif}.dot{min-width:18px;height:18px;background:var(--pink);color:#422420;border-radius:99px;line-height:18px;font-size:.68rem}
+.play-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px;margin-top:16px;align-items:start}.console nav{padding-top:0}.console .page-grid{grid-template-columns:1fr}.console nav button{padding-inline:4px;font-size:.78rem;min-width:0}.console nav .dot{position:absolute;top:1px;right:2px;min-width:14px;height:14px;font-size:.6rem;line-height:14px}.console .collection{grid-template-columns:repeat(3,minmax(0,1fr))}.workbench-tail{border-top:1px solid var(--line);padding:12px 18px}.supplies{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:10px;align-items:center}.supplies .actions{margin-top:0}.supplies .actions button{font-size:.8rem;flex:1 1 65px}.qte-area.auto-mode .track{visibility:hidden;height:2px}.zone .sweet{position:absolute;left:46%;width:8%;height:100%;background:#ffe4aa;box-shadow:0 0 7px #ffbf66}.scene canvas{cursor:crosshair}
+.card,.stage{border:1px solid var(--line);border-radius:18px;background:linear-gradient(158deg,#153842,#102831 63%);box-shadow:0 9px 23px var(--shadow);min-width:0}
+.stage{overflow:hidden}
+.stage-head{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px 20px}
+.stage-head p{font-size:.86rem;color:var(--muted);margin-top:4px}
+.chip{color:#e5f7e8;background:#173d39;border:1px solid #4e7663;border-radius:999px;padding:4px 9px;font-size:.77rem;white-space:nowrap}
+.scene{position:relative;aspect-ratio: 16 / 9;max-height:480px;min-height:230px;background:radial-gradient(ellipse at 50% 55%,#664537,#261b18 66%,#17181a);border-block:1px solid #4e4031;overflow:hidden}
+.scene canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:manipulation}
+.qte-area{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 15px;padding:13px 18px 17px;background:#0b2129}
+.qte-title{font-weight:800;display:flex;justify-content:space-between;gap:5px;font-size:.86rem;color:var(--gold)}
+.qte-area small{font-weight:500;font-size:.72rem;text-align:right}
+.track{height:17px;width:100%;position:relative;border:1px solid #496673;background:#06141c;box-shadow:inset 0 2px 6px #01090f;border-radius:99px;overflow:hidden}
+.zone{position:absolute;left:44%;width:12%;top:0;bottom:0;background:#67d9ad;box-shadow:0 0 8px #80edb0}
+.needle{position:absolute;top:0;bottom:0;width:4px;left:0;border-radius:4px;background:#fff5cf;box-shadow:0 0 6px 1px #ffbf6f;transform:translateX(-50%);will-change:left}
+.qte-help{font-size:.77rem;color:var(--muted)}.qte-open{grid-column:2;grid-row:1 / span 3;min-width:126px}.result{min-height:20px;font-weight:750;font-size:.82rem;color:#f7d79d}
+.result.good{color:var(--mint)}.result.bad{color:#ffc5b3}
+.side{display:grid;gap:12px;align-content:start}.body-pad{padding:16px}
+.side h3,.section-title h2{margin-bottom:8px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.actions button{flex:1 1 88px}
+.metric{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-top:8px;font-size:.87rem}.metric span{color:var(--muted)}.metric b{color:var(--gold)} 
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #284a4e}.row:last-child{border-bottom:0}.row>div{min-width:0}.row p{font-size:.83rem;color:var(--muted);margin-top:4px}.row button{flex:none}
+.tag{font:700 .76rem/1.3 system-ui,sans-serif;color:var(--gold);background:#4d3a2a;border-radius:999px;padding:4px 8px;white-space:nowrap}.tag.lock{background:#182e35;color:#b6c8c8}.tag.ok{background:#163e34;color:#9bf3ca}
+.section-title{margin:1px 0 14px}.section-title p{color:var(--muted);font-size:.9rem}
+.page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.page-grid .wide{grid-column:1/-1}
+.page-grid h3{margin-bottom:7px}
+.collection{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:10px}
+.collection-item{text-align:center;background:#0a2028;border:1px solid #315554;border-radius:12px;padding:8px 4px;color:#d6e9e0;font-size:.77rem;overflow:hidden}
+.collection-item canvas,.pearl-ball{display:block;width:42px;height:42px;margin:0 auto 2px}.row .pearl-ball{margin:0;flex:none}.unknown{opacity:.68}
+.pearl-summary{display:flex;gap:10px;align-items:center}.price{color:var(--gold);white-space:nowrap}
+.empty{padding:12px 0;color:var(--muted);font-size:.88rem}
+.mail-new{border-left:3px solid var(--gold);padding-left:8px}
+.status{margin-top:15px;font-size:.79rem;color:#9ebbb8}.status strong{color:var(--gold)}
+dialog{width:min(430px,calc(100% - 26px));padding:20px;border:1px solid #8d7360;border-radius:17px;background:#19313a;color:var(--text);box-shadow:0 22px 80px #000a}
+dialog::backdrop{background:#031014c7}
+@media(max-width:950px){.play-grid{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr)}}
+@media(max-width:760px){.wrap{width:calc(100% - 24px)}.play-grid,.page-grid{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap;gap:10px;padding-top:12px}.brand h1{font-size:1.35rem}.mark{width:36px;height:36px}.header-actions{margin-left:auto}.header-actions button{padding-inline:9px}.ledger{order:3;width:100%}.ledger div{flex:1}.scene{min-height:206px}.console nav{padding-top:8px}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.collection{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:450px){.wrap{width:calc(100% - 18px)}.side{grid-template-columns:minmax(0,1fr)}.stage-head{padding:12px;gap:6px}.stage-head h2{font-size:1.26rem}.stage-head p{font-size:.76rem}.qte-area{padding:10px;gap:6px 8px}.qte-open{min-width:88px;padding-inline:7px}.qte-title small{font-size:.64rem}nav{gap:5px;padding:8px 0 11px}nav button{gap:3px;padding-inline:3px;font-size:.79rem}.console nav button{font-size:.72rem}.collection{gap:5px}.supplies{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head><body>
+<div class="wrap">
+<header>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon</p><h1>开蚌大亨</h1></div></div>
+ <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>蚌库存</small><b id="stock">0</b></div><div><small>待处理珍珠</small><b id="pearl-count">0</b></div></div>
+ <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" data-action="reset">重置</button></div>
+</header>
+<main class="play-grid">
+<section class="stage" aria-label="开蚌工作台">
+ <div class="stage-head"><div><p class="eyebrow">The Shucking Table</p><h2>开蚌工作台</h2><p id="origin-current">选择产地，看看这一刀能开出什么。</p></div><span id="mode" class="chip">手动 · 1 只</span></div>
+ <div class="scene"><canvas id="workbench" aria-label="开蚌工作台画面"></canvas></div>
+ <div id="qte-area" class="qte-area">
+  <div class="qte-title"><span id="qte-title">开壳时机</span><small id="qte-label">先开壳，再把握时机</small></div>
+  <div id="qte-track" class="track" aria-label="计时指针、绿色成功区与金色完美区"><i id="qte-zone" class="zone"><i class="sweet"></i></i><i id="needle" class="needle"></i></div>
+  <div><p id="result" class="result" role="status" aria-live="polite"></p><p id="qte-help" class="qte-help">点击贝壳、开蚌按钮，或按空格。</p></div>
+  <button class="primary qte-open" type="button" data-action="open" aria-keyshortcuts="Space">开蚌</button>
+ </div>
+ <div class="workbench-tail supplies">
+  <div><p class="eyebrow">Supply</p><h3>补给与库存</h3><div class="metric"><span>当前产地</span><b id="origin-stock">0 只</b></div><div class="metric"><span>进货单价</span><b id="buy-price">—</b></div></div>
+  <div><div class="actions"><button data-action="buy" data-n="1">买 1 只</button><button data-action="buy" data-n="5">买 5 只</button><button data-action="buy" data-n="20">买 20 只</button></div><div class="actions" style="margin-top:7px"><button class="secondary" data-action="scavenge">退潮海边捡 1 只</button></div><p id="scavenge-info" class="empty"></p></div>
+ </div>
+ <div class="workbench-tail"><p class="eyebrow">Last Pearl</p><h3>最近开出的珍珠</h3><div id="last-pearl" class="empty">第一颗珍珠等你来开。</div></div>
+</section>
+<aside class="console" aria-label="游戏管理">
+ <nav role="tablist" aria-label="游戏页面">
+  <button role="tab" id="tab-farm" aria-controls="page-farm" aria-selected="true" data-tab="farm">产地与包塘</button>
+  <button role="tab" id="tab-tech" aria-controls="page-tech" aria-selected="false" data-tab="tech">科技升级</button>
+  <button role="tab" id="tab-auction" aria-controls="page-auction" aria-selected="false" data-tab="auction">拍卖与邮件 <span id="mail-dot" class="dot" hidden>0</span></button>
+  <button role="tab" id="tab-collection" aria-controls="page-collection" aria-selected="false" data-tab="collection">珍品图鉴</button>
+ </nav>
+ <section id="page-farm" role="tabpanel" aria-labelledby="tab-farm">
+  <div class="page-grid">
+   <article class="card body-pad"><p class="eyebrow">Pearling Waters</p><h2>产地与包塘</h2><div id="origins"></div></article>
+   <article class="card body-pad"><p class="eyebrow">Your Hatchery</p><h3>池塘管理</h3><div id="farm-summary"></div><div class="actions"><button class="primary" data-action="pond-buy">承包当前产地</button><button data-action="pond-open">一键清塘</button></div><div class="actions"><button class="secondary" data-action="farm-up">升级养殖场</button></div><div id="farm-progress"></div></article>
+  </div>
+ </section>
+ <section id="page-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
+  <div class="section-title"><p class="eyebrow">Workshop Research</p><h2>科技升级</h2><p>投资开蚌手艺，解锁更多玩法。</p></div><div id="tech-list" class="page-grid"></div>
+ </section>
+ <section id="page-auction" role="tabpanel" aria-labelledby="tab-auction" hidden>
+  <div class="section-title"><p class="eyebrow">Pearl Exchange</p><h2>拍卖与邮件</h2><p>成交货款自动入账，明细保存在邮件。</p></div>
+  <div class="page-grid">
+   <article class="card body-pad"><h3>待寄售</h3><div class="actions" style="margin:0 0 8px"><button class="primary" data-action="send-all">全部寄售</button><button data-action="auction-auto" aria-pressed="false">自动寄售：关</button></div><div id="waiting-list"></div></article>
+   <article class="card body-pad"><h3>寄售中</h3><div id="auction-list"></div></article>
+   <article class="card body-pad"><h3>成交邮件</h3><div class="actions" style="margin:0 0 8px"><button class="quiet" data-action="mail-read">全部标为已读</button></div><div id="mail-list"></div></article>
+  </div>
+ </section>
+ <section id="page-collection" role="tabpanel" aria-labelledby="tab-collection" hidden>
+  <article class="card body-pad"><div class="section-title"><p class="eyebrow">Pearl Atlas</p><h2>珍品图鉴</h2><p>用实物点亮九种颜色。未解锁颜色也可预览。</p></div><div id="collection" class="collection"></div><div id="collection-stats"></div></article>
+ </section>
+</aside>
+</main>
+<footer class="status"><strong>本地存档</strong> · 无需联网，进度随游戏保存在当前浏览器。</footer>
+</div>
+<dialog id="reset-dialog"><h2>重置全部进度？</h2><p class="muted" style="margin-top:8px">现金、库存、养殖、科技和珍珠图鉴将回到初始状态。此操作不能撤销。</p><div class="actions"><button data-action="reset-cancel">取消</button><button class="danger" data-action="reset-confirm">确认重置</button></div></dialog>
+<script>/* Pearl Tycoon | Offline, single-player simulation. No network or real money. */
+(function (root) {
+  'use strict';
+  const KEY = 'pearl-tycoon-mvp-v1';
+  const MAX_MONEY = 1e15, MAX_STOCK = 1000000, SELL_WAIT = 1350;
+  const AUTO_DELAY = [0, 1200, 800, 420, 260], BUY_DELAY = [0, 2600, 1800, 1050, 680];
+  const SONIC = [1, 2, 4, 8, 15];
+  const FARM_RATES = [.40, .85, 1], FARM_LABELS = ['野生捕捞', '常规人工养殖场', '精品控温养殖场'];
+  const origins = [
+    { id: 'zhuji', name: '诸暨淡水河蚌', short: '诸暨', desc: '淡水野蚌，常见小珠与巴洛克异形。', unlock: 0, cost: 3, base: 5, shell: 2, pond: 180, min: 25, max: 65, farm: [0, 135, 790] },
+    { id: 'akoya', name: '日本宇和岛 Akoya', short: '宇和岛', desc: '高正圆率，擅长镜面冷白、樱花粉与银蓝。', unlock: 250, cost: 20, base: 28, shell: 8, pond: 1200, min: 30, max: 70, farm: [0, 840, 4750] },
+    { id: 'australia', name: '澳洲南洋海域', short: '澳洲南洋', desc: '南洋大珠，以浓金、银蓝和巨型白珠见长。', unlock: 2000, cost: 100, base: 130, shell: 35, pond: 6000, min: 30, max: 75, farm: [0, 4200, 23000] },
+    { id: 'tahiti', name: '大溪地黑蝶贝秘境', short: '大溪地', desc: '黑蝶贝孕育孔雀绿、茄紫以及极光晕彩。', unlock: 15000, cost: 500, base: 650, shell: 180, pond: 30000, min: 35, max: 85, farm: [0, 21000, 115000] },
+  ];
+  const colors = [
+    ['乳白',1,'#f0e6cf'], ['淡粉',1.3,'#edb2bb'], ['香槟',1.6,'#e1bd82'],
+    ['樱花粉',2.5,'#eb7ca7'], ['银蓝',3,'#9dc7e8'], ['浓金',4.5,'#dba031'],
+    ['孔雀绿',9,'#388e73'], ['茄紫',12,'#785395'], ['极光晕彩',25,'#71c6d1'],
+  ].map(([name,mult,hex],i)=>Object.freeze({ name,mult,hex,tier:Math.floor(i/3) }));
+  const tech = [
+    { id:'tool', name:'撬壳工具', desc:'拓宽完美操作机会，逐步解锁秒开和按住连发。', costs:[33,58,840], levels:['生锈小刀','专业开蚌刀','杠杆撬壳钳','气动液压开蚌机'] },
+    { id:'recycle', name:'贝壳回收加工', desc:'废壳保底额外增加 25% / 50% / 75% / 100%。', costs:[24,102,500,2300], levels:['无','清洗','抛光','分类','再生工坊'] },
+    { id:'nucleus', name:'人工插核技术', desc:'每级提升出珠率 7.5 个百分点，并增加多珠概率。', costs:[44,155,720,4200], levels:['无','简单插核','定位插核','双芯','精密多芯'] },
+    { id:'round', name:'正圆培育', desc:'每级增加 0.022 圆度，让正圆冲击更高价格。', costs:[56,230,1100,6200], levels:['无','洁水','恒流','慢转','镜面级'] },
+    { id:'nutrition', name:'水域营养', desc:'每级提高 0.38 mm 尺寸，并提升进阶色和彩珠权重。', costs:[65,270,1300,7600], levels:['无','藻盐','营养配方','分区补给','微量调控'] },
+    { id:'supply', name:'自动补货进货线', desc:'低库存时按当前产地单价自动补货，费用不足会暂停。', costs:[195,720,3500,16500], levels:['手动','2.6秒补货','1.8秒补货','1.05秒补货','0.68秒补货'] },
+    { id:'arm', name:'自动撬蚌机械臂', desc:'自动撬真库存；升级后逐步达到约每秒 3.8 次。', costs:[300,1250,5200,24000], levels:['手动','每1.2秒','每0.8秒','每0.42秒','每0.26秒'] },
+    { id:'sonic', name:'声波批量开蚌', desc:'每次自动震开 1 → 2 → 4 → 8 → 15 只；机械臂未解锁时可手动批量。', costs:[285,1100,4900,19000], levels:['1 只','2 只','4 只','8 只','15 只'] },
+  ];
+  origins.forEach(o=>{Object.freeze(o.farm);Object.freeze(o);});
+  tech.forEach(t=>{Object.freeze(t.costs);Object.freeze(t.levels);Object.freeze(t);});
+  const techById = Object.fromEntries(tech.map(t=>[t.id,t]));
+  const distribution = [
+    // size min/max, round min/max, smoothness bias; worst swing remains truly baroque.
+    [4.3,9.4,.36,.84,1.42], [5.6,10.2,.61,.96,.69], [8.8,16.9,.47,.91,.92], [7.3,14.7,.45,.92,.86],
+  ];
+  const pondWater = [[.18,.47,.57,.92],[.15,.39,.48,.76],[.13,.34,.43,.72],[.12,.32,.40,.68]];
+  const hueWeights = [
+    [58,26,13.8,1.2,.6,.28,.10,.018,.002],
+    [37,14,10,21,16,1.91,.075,.012,.003],
+    [26,7,16,3,13,34.3,.55,.125,.025],
+    [13,8,6,12,15,10,25,10,1],
+  ];
+  const clamp = (n, a, b)=>Math.max(a,Math.min(b,n));
+  const cash = x=>Math.round(clamp(x,0,MAX_MONEY)*100)/100;
+  const int = (n,a,b)=>Math.floor(clamp(Number(n)||0,a,b));
+  const epoch = v=>Number.isFinite(v) && v>=1e12 ? v : Date.now();
+  const makeStats = ()=>({ opened:0, pearls:0, best:null, maxSize:0, maxRound:0, colors:Array(9).fill(0), earned:0, ponds:0, soldAtAuction:0 });
+  function fresh() {
+    return { version:1, money:25, origin:0, stock:[3,0,0,0], farm:[1,1,1,1], unlocks:[true,false,false,false],
+      tech:Object.fromEntries(tech.map(t=>[t.id,0])), stats:makeStats(), waiting:[], auction:[], mail:[], autoAuction:false,
+      mute:false, unread:0, ponds:[null,null,null,null], settles:[], nextBuy:0, nextOpen:0,
+      serial:0, seed:((Date.now() ^ Math.random()*0x100000000)>>>0)||27264 };
+  }
+  function stateFromDisk() {
+    const defaults = fresh();
+    try {
+      const saved = JSON.parse(root.localStorage.getItem(KEY) || 'null');
+      if (!saved || saved.version!==1 || !Number.isFinite(saved.money)) return defaults;
+      const s = {...defaults,...saved};
+      s.money = cash(saved.money);
+      s.unlocks = origins.map((_,i)=>i===0||!!saved.unlocks?.[i]);
+      s.farm = origins.map((_,i)=>int(saved.farm?.[i]||1,1,3));
+      s.stock = origins.map((_,i)=>int(saved.stock?.[i],0,MAX_STOCK));
+      s.origin = int(s.origin,0,3); if (!s.unlocks[s.origin]) s.origin=0;
+      s.tech = Object.fromEntries(tech.map(t=>[t.id,int(saved.tech?.[t.id],0,t.costs.length)]));
+      s.stats = {...defaults.stats,...saved.stats};
+      s.stats.colors = colors.map((_,i)=>int(saved.stats?.colors?.[i],0,MAX_MONEY));
+      for (const key of ['waiting','auction','mail','settles']) if (!Array.isArray(s[key])) s[key]=[];
+      s.ponds = origins.map((_,i)=>saved.ponds?.[i] && {grade:int(saved.ponds[i].grade,1,3)});
+      s.serial = int(s.serial,0,MAX_MONEY);
+      s.seed = (s.seed>>>0)||27264;
+      return s;
+    } catch { return defaults; }
+  }
+  let clock=Date.now();
+  let lastStep=clock;
+  let s=stateFromDisk();
+  const E={ get s(){return s;}, origins:Object.freeze(origins), colors:Object.freeze(colors), tech:Object.freeze(tech),
+    farmLabels:Object.freeze(FARM_LABELS), farmRates:Object.freeze(FARM_RATES), onEvent:null };
+  function save() { try { root.localStorage.setItem(KEY,JSON.stringify(s)); return true; } catch { return false; } }
+  function emit(e) { try { if (typeof E.onEvent==='function') E.onEvent(e); } catch (err) { if(root.console) root.console.error(err); } }
+  function action(next) { save(); emit({type:'change',action:next}); return true; }
+  function rand() {
+    let x=s.seed>>>0;
+    x^=x<<13; x^=x>>>17; x^=x<<5;
+    return (s.seed=x>>>0)/0x100000000;
+  }
+  function range(lo,hi) {return lo+(hi-lo)*rand();}
+  function weighted(weights) {
+    let n=rand()*weights.reduce((a,b)=>a+b,0);
+    for(let i=0;i<weights.length;i++){n-=weights[i]; if(n<0) return i;}
+    return 0;
+  }
+  const level=(id)=>s.tech[id]||0;
+  const originIndex=(i)=>Number.isInteger(i)&&i>=0&&i<origins.length;
+  const stocked=(i)=>originIndex(i)&&s.unlocks[i];
+  function debit(n) {
+    if(!Number.isFinite(n)||n<0||s.money<n) return false;
+    s.money=cash(s.money-n);return true;
+  }
+  function credit(n) {
+    const next=cash(s.money+n), award=cash(next-s.money);
+    s.money=next;s.stats.earned=cash(s.stats.earned+award);return award;
+  }
+  function roundMult(r) {
+    if(r<.60)return .35;
+    if(r<.85)return 1+4*(r-.60);
+    if(r<=.95)return 3.5;
+    return 8;
+  }
+  E.value=(origin,size,round,c)=>cash(origins[origin].base*Math.pow(size/5,2.6)*roundMult(round)*colors[c].mult);
+  E.price=(i=s.origin)=>originIndex(i)?Math.ceil(origins[i].cost*[1,1.38,1.80][s.farm[i]-1]):Infinity;
+  E.pondPrice=(i=s.origin)=>originIndex(i)?Math.ceil(origins[i].pond*[1,1.45,2.05][s.farm[i]-1]):Infinity;
+  E.pondRange=(i=s.origin)=>{
+    if(!originIndex(i)) return [0,0];
+    let bump=(s.farm[i]-1)*7;
+    return [origins[i].min+bump,origins[i].max+2*bump];
+  };
+  E.shellPrice=(i=s.origin)=>origins[i]?cash(origins[i].shell*(1+.25*level('recycle'))):0;
+  E.rate=(i=s.origin,perfect=false)=>originIndex(i)?Math.min(1,FARM_RATES[s.farm[i]-1]+.075*level('nucleus')+(perfect?.075:0)):0;
+  E.autoBatch=()=>SONIC[level('sonic')];
+  E.buy=(n=1)=>{
+    if(![1,5,20].includes(n)||s.stock[s.origin]+n>MAX_STOCK||!debit(n*E.price()))return false;
+    s.stock[s.origin]+=n;return action('buy');
+  };
+  E.canScavenge=()=>!s.stock.some((v,i)=>s.unlocks[i]&&v>0)&&!origins.some((_,i)=>s.unlocks[i]&&s.money>=E.price(i));
+  E.scavenge=()=>{
+    if(!E.canScavenge())return false;
+    // If Zhuji had been upgraded, this is still a genuinely wild shell, not a
+    // cultivated yield exploit. Route it to the starting bench.
+    s.origin=0;s.stock[0]=1;s.wildBackup=true;return action('scavenge');
+  };
+  E.select=i=>{
+    if(!originIndex(i))return false;
+    if(!s.unlocks[i]) {if(!debit(origins[i].unlock))return false;s.unlocks[i]=true;}
+    s.origin=i;return action('origin');
+  };
+  E.upFarm=()=>{
+    const i=s.origin,k=s.farm[i];
+    if(k>=3||!debit(origins[i].farm[k]))return false;
+    s.farm[i]++;return action('farm');
+  };
+  E.upTech=id=>{
+    const t=techById[id],k=level(id);
+    if(!t||k>=t.costs.length||!debit(t.costs[k]))return false;
+    s.tech[id]++;return action(id);
+  };
+  function makePearl(i,farm,perfect,pondQuality) {
+    const [s0,s1,r0,r1,bias]=distribution[i];
+    // Three independent draws make ordinary lot variation real; not merely
+    // a value roll with a cosmetic skin. Display precision matches pricing.
+    const quality=(rand()+rand())/2, grade=farm-1, nutrient=level('nutrition'), rounder=level('round');
+    let size=s0+(s1-s0)*quality+grade*.66+nutrient*.38;
+    let round=r0+(r1-r0)*Math.pow(rand(),bias)+grade*.065+rounder*.022+(perfect?.035:0);
+    if(rand()<.018+grade*.019+nutrient*.004) size+=range(.45,2.55);
+    if(rand()<.008+grade*.015+rounder*.009) round+=range(.08,.18);
+    let weights = hueWeights[i].map((w,k)=>w*(k>=6?1+grade*.90+nutrient*.30:k>=3?1+grade*.42+nutrient*.15:1));
+    if(pondQuality!==undefined) {
+      // Repeated shells share water conditions; a cheaply graded pond can
+      // still make the advertised quantity, just smaller, irregular pearls.
+      const q=pondQuality;
+      size=4.2+(size-4.2)*q+(q>1?(q-1)*1.8:0);
+      round=.36+(round-.36)*q;
+      if(q<.55) weights=weights.map((w,k)=>k<3?w+10:w*.04);
+    }
+    const c=weighted(weights);
+    size=Math.round(clamp(size,4,18)*10)/10;
+    round=Math.round(clamp(round,.35,1)*1000)/1000;
+    return {id:++s.serial, size, round, color:c, value:E.value(i,size,round,c),
+      special:round>=.90||size>=13||c>=6, origin:i, perfect:!!perfect};
+  }
+  function queueAuction(pearl) {
+    clock=Math.max(clock,Date.now());
+    const crit=rand()<.035, mult=range(crit?3.5:1.3,crit?5:2.8);
+    s.auction.push({pearl,due:clock+Math.floor(range(15000,30001)),mult,crit});
+  }
+  function collect(i, pearls, empty, perfect, extras={}) {
+    clock=Math.max(clock,Date.now());
+    let coins=extras.pond?0:empty*E.shellPrice(i);
+    for(const p of pearls) {
+      s.stats.pearls++;
+      s.stats.colors[p.color]++;
+      if(!s.stats.best || p.value>s.stats.best.value)s.stats.best=p;
+      s.stats.maxSize=Math.max(s.stats.maxSize,p.size);
+      s.stats.maxRound=Math.max(s.stats.maxRound,p.round);
+      if(p.special) {
+        if(s.autoAuction)queueAuction(p);else s.waiting.push(p);
+      } else coins+=p.value;
+    }
+    coins=cash(coins);
+    if(coins>0)s.settles.push({due:clock+SELL_WAIT,coins});
+    const event={type:'open',pearls,empty,coins,perfect:!!perfect,origin:i,...extras};
+    save();emit(event);return event;
+  }
+  E.open=(n=1,perfect=false)=>{
+    if(!Number.isInteger(n)||n<1)return false;
+    n=Math.min(n,15);
+    const i=s.origin, count=Math.min(s.stock[i],n);
+    if(!count) return false;
+    let empty=0, pearls=[];
+    s.stock[i]-=count;s.stats.opened+=count;
+    for(let box=0;box<count;box++){
+      const backup=s.wildBackup&&i===0&&box===0, grade=backup?1:s.farm[i];
+      if(backup)s.wildBackup=false;
+      if(rand()>=Math.min(1,FARM_RATES[grade-1]+.075*level('nucleus')+(perfect?.075:0))){empty++;continue;}
+      let yieldCount=1;
+      if(rand()<(grade===3?.18:0)+level('nucleus')*.023)yieldCount=2+Math.floor(rand()*3);
+      for(let j=0;j<yieldCount;j++)pearls.push(makePearl(i,grade,perfect));
+    }
+    return collect(i,pearls,empty,perfect,{count});
+  };
+  E.pondUnlocked=()=>level('tool')>=2;
+  E.pondBuy=()=>{
+    const i=s.origin;
+    if(!E.pondUnlocked()||s.ponds[i]||!debit(E.pondPrice(i)))return false;
+    s.ponds[i]={grade:s.farm[i]};return action('pond-buy');
+  };
+  E.pondOpen=()=>{
+    const i=s.origin,p=s.ponds[i];
+    if(!p)return false;
+    s.ponds[i]=null;s.stats.ponds++;
+    const bump=(p.grade-1)*7, qty=origins[i].min+bump+Math.floor(rand()*(origins[i].max-origins[i].min+bump+1));
+    const water=rand();
+    const [poorLow,poorHigh,normalLow,normalHigh]=pondWater[i];
+    const q=water<.32?range(poorLow,poorHigh):water<.82?range(normalLow,normalHigh):range(.93,1.23);
+    const pearls=Array.from({length:qty},()=>makePearl(i,p.grade,false,q));
+    return collect(i,pearls,0,false,{pond:true,count:qty});
+  };
+  E.send=id=>{
+    const j=s.waiting.findIndex(p=>p.id===id||String(p.id)===String(id));
+    if(j<0)return false;
+    queueAuction(s.waiting.splice(j,1)[0]);return action('auction');
+  };
+  E.sendAll=()=>{
+    if(!s.waiting.length)return false;
+    for(const p of s.waiting)queueAuction(p);
+    s.waiting=[];return action('auction-all');
+  };
+  E.setAutoAuction=v=>{
+    s.autoAuction=!!v;
+    if(s.autoAuction&&s.waiting.length)return E.sendAll();
+    return action('automatic-auction');
+  };
+  E.setMute=v=>{s.mute=!!v;return action('mute');};
+  E.readMail=()=>{s.unread=0;return action('mail-read');};
+  E.reset=()=>{s=fresh();clock=Date.now();lastStep=clock;return action('reset');};
+  E.tick=(time)=>{
+    const t=epoch(time);
+    clock=Math.max(clock,t);
+    if(clock-lastStep<70)return;
+    lastStep=clock;
+    const messages=[], due=s.settles.filter(r=>r.due<=clock);
+    if(due.length) {
+      s.settles=s.settles.filter(r=>r.due>clock);
+      messages.push({type:'settle',coins:credit(due.reduce((a,r)=>a+r.coins,0))});
+    }
+    if(s.auction.some(r=>r.due<=clock)) {
+      const waiting=[];
+      for(const r of s.auction){
+        if(r.due>clock){waiting.push(r);continue;}
+        const price=credit(cash(r.pearl.value*r.mult));
+        const mail={id:r.pearl.id,pearl:r.pearl,price,mult:r.mult,at:clock,crit:r.crit};
+        s.mail.unshift(mail);s.unread++;s.stats.soldAtAuction++;
+        messages.push({type:'mail',mail});
+      }
+      s.auction=waiting;
+      if(s.mail.length>120)s.mail.length=120;
+    }
+    if(messages.length){save();messages.forEach(emit);}
+    const supply=level('supply'), arm=level('arm'), batch=E.autoBatch(), i=s.origin;
+    if(supply&&clock>=s.nextBuy&&s.stock[i]<batch) {
+      const wanted=Math.max(batch*2,[0,2,5,9,15][supply]);
+      const n=Math.min(wanted,Math.floor(s.money/E.price()),MAX_STOCK-s.stock[i]);
+      s.nextBuy=clock+BUY_DELAY[supply];
+      if(n>0&&debit(n*E.price())){s.stock[i]+=n;action('auto-buy');}
+    }
+    if(arm&&clock>=s.nextOpen&&s.stock[i]>0) {
+      s.nextOpen=clock+AUTO_DELAY[arm];
+      E.open(batch,false);
+    }
+  };
+  E.format=n=>{
+    if(!Number.isFinite(n))return '—';
+    const a=Math.abs(n), pow=a>=1e9?1e9:a>=1e6?1e6:a>=1e3?1e3:1;
+    if(pow===1)return Number(n.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+    return (n/pow).toFixed(a>=100*pow?0:a>=10*pow?1:2).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1')+({1e3:'K',1e6:'M',1e9:'B'}[pow]);
+  };
+  E.formatMoney=n=>'$'+E.format(n);
+  E.hasStorage=()=>save();
+  root.PearlEngine=E;
+})(window);
+</script>
+<script>(() => {
+'use strict';
+const TAU=Math.PI*2,W=900,H=500,cl=(n,a,b)=>Math.max(a,Math.min(b,n));
+const colors=[['#fff7e3','#d2b7a6','#80687c'],['#ffe3ee','#dc97bd','#823761'],['#fff5d3','#e5bd91','#8b633d'],['#ffe1ee','#e381a8','#963f6a'],['#e5faff','#91bccc','#375c83'],['#fff1bf','#dc9b39','#885932'],['#ddffe9','#64b48f','#275652'],['#eee1fa','#9373a9','#3a264c'],['#fff5f0','#b3d9db','#7b5893']];
+const seed=p=>Array.from(String(p?.id??p?.color??0)).reduce((s,c)=>(s*33+c.codePointAt(0))%1009,17);
+const rnd=n=>(Math.sin(n*127.13+17.21)*43758.5453123+100000)%1;
+function dot(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
+function stroke(c,x,y,a,b,w,fill){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=fill;c.lineWidth=w;c.stroke()}
+function rect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function radial(c,x,y,r,a,b){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function grad(c,x,y,xx,yy,stops){const g=c.createLinearGradient(x,y,xx,yy);for(const v of stops)g.addColorStop(...v);return g}
+function glint(c,x,y,r,color){c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x+r*.16,y-r*.12,x+r,y);c.quadraticCurveTo(x+r*.12,y+r*.16,x,y+r);c.quadraticCurveTo(x-r*.12,y+r*.16,x-r,y);c.quadraticCurveTo(x-r*.12,y-r*.16,x,y-r);c.fillStyle=color;c.fill()}
+function drawPearl(c,p,x,y,r){
+  if(!p||!Number.isFinite(r)||r<=0)return;
+  const [light,mid,dark]=colors[cl(Math.trunc(Number(p.color)||0),0,8)],n=seed(p),f=Number(p.round),q=Number.isFinite(f)?cl(f>1?f/100:f,0,1):.85,j=.008+(1-q)*.235;
+  c.save();c.translate(x,y);c.rotate((rnd(n)-.5)*.8);
+  c.beginPath();c.ellipse(1,r*.82,r,r*.30,0,0,TAU);c.fillStyle='rgba(7,25,38,.28)';c.fill();
+  c.beginPath();for(let i=0;i<=64;i++){const a=i*TAU/64,k=1+j*(.74*Math.cos(3*a+n*.41)+.31*Math.sin(5*a+n*.19)+.26*Math.cos(2*a));const xx=Math.cos(a)*r*k,yy=Math.sin(a)*r*k*(1-j*.34);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.closePath();
+  const g=c.createRadialGradient(-r*.36,-r*.44,r*.02,-r*.07,-r*.12,r*1.18);g.addColorStop(0,'#fff');g.addColorStop(.30,light);g.addColorStop(.59,mid);g.addColorStop(.86,dark);g.addColorStop(1,mid);c.fillStyle=g;c.fill();
+  c.save();c.clip();c.fillStyle=grad(c,-r,-r,r,r,[[.17,'rgba(255,255,255,0)'],[.43,'rgba(168,241,224,.52)'],[.58,'rgba(253,192,235,.25)'],[.76,'rgba(136,161,227,.09)'],[.95,'rgba(255,238,193,.64)']]);c.fillRect(-r*1.4,-r*1.4,r*2.8,r*2.8);
+  for(let i=0;i<4;i++){c.beginPath();c.ellipse(-r*.08,-r*.1,r*(.60+.09*i),r*(.45+.07*i),-.31,3.04+i*.13,4.85);c.strokeStyle='rgba(255,248,226,.18)';c.lineWidth=Math.max(.4,r*.023);c.stroke()}
+  c.beginPath();c.ellipse(-r*.29,-r*.37,r*.28,r*.125,-.65,0,TAU);c.fillStyle='rgba(255,255,252,.78)';c.fill();c.beginPath();c.ellipse(r*.24,r*.57,r*.27,r*.061,-.18,0,TAU);c.fillStyle='rgba(246,218,248,.60)';c.fill();c.restore();c.strokeStyle='rgba(255,248,229,.56)';c.lineWidth=Math.max(.55,r*.026);c.stroke();c.restore();
+}
+let ac,bus,muted=false;
+function sound(name){
+  if(muted)return;
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+    if(!ac){ac=new Audio();bus=ac.createGain();bus.gain.value=.16;bus.connect(ac.destination)}
+    if(ac.state==='suspended')ac.resume().catch(()=>{});
+    const t=ac.currentTime;
+    function note(a,b,d,v,w='sine',offset=0){const o=ac.createOscillator(),g=ac.createGain(),s=t+offset;o.type=w;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+d);g.gain.setValueAtTime(.001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(bus);o.start(s);o.stop(s+d+.03)}
+    if(['mail','upgrade','perfect'].includes(name))[523,659,784,1047].forEach((n,i)=>note(n,n*.998,.32,.22,'sine',i*.045));
+    else if(name==='pop'){note(242,64,.16,.40,'triangle');note(960,390,.08,.065)}
+    else if(name==='clang'){note(510,487,.27,.18,'triangle');note(1240,980,.14,.08,'triangle')}
+    else if(name==='ding'){note(1047,1043,.31,.2);note(2093,2088,.17,.04)}
+    else if(name==='slip')note(383,112,.17,.17,'triangle');
+    else note(307,167,.065,.15,'triangle');
+  }catch(_){}
+}
+function landscape(c){
+  c.fillStyle=grad(c,0,0,0,275,[[0,'#173853'],[.43,'#487689'],[.86,'#dfac8c'],[1,'#f8d7a9']]);c.fillRect(0,0,W,280);
+  c.fillStyle=radial(c,663,107,243,'rgba(255,216,161,.67)','rgba(255,208,152,0)');c.fillRect(0,0,W,278);dot(c,663,107,45,'#ffdb9e');
+  for(let i=0;i<16;i++){const y=26+rnd(i+71)*153,x=rnd(i+8)*W;c.beginPath();c.ellipse(x,y,20+rnd(i)*69,1.8+rnd(i+15)*3.6,0,0,TAU);c.fillStyle='rgba(255,229,197,.16)';c.fill()}
+  c.beginPath();c.moveTo(0,204);c.bezierCurveTo(69,154,134,176,201,207);c.bezierCurveTo(353,186,445,206,535,229);c.lineTo(0,250);c.closePath();c.fillStyle='#507482';c.fill();
+  c.beginPath();c.moveTo(W,173);c.bezierCurveTo(829,183,832,195,771,211);c.bezierCurveTo(713,208,685,223,622,232);c.lineTo(W,250);c.closePath();c.fillStyle='#416d7c';c.fill();
+  c.fillStyle=grad(c,0,220,0,349,[[0,'#6baca9'],[.45,'#347381'],[1,'#153b53']]);c.fillRect(0,222,W,142);
+  for(let i=0;i<107;i++){const y=225+rnd(i+500)*118,x=rnd(i+39)*W,w=5+rnd(i+300)*46*(y-196)/127;c.globalAlpha=(1-(y-218)/151)*(.13+rnd(i+29)*.35);stroke(c,x,y,x+w,y,.95,i%3?'#bee2df':'#ffe7b9')}c.globalAlpha=1;
+  for(let i=0;i<21;i++){const y=227+i*4.2,x=663+(rnd(i+530)-.5)*i*6;stroke(c,x-8-i*.21,y,x+8+i*.21,y,1.1,'rgba(255,223,179,.26)')}
+  c.fillStyle=grad(c,0,314,0,H,[[0,'#5e5048'],[.33,'#403740'],[1,'#202b39']]);c.fillRect(0,319,W,181);stroke(c,0,320,W,320,2,'#a59075');
+  for(let i=-2;i<9;i++){stroke(c,i*153,322,i*206-172,H,2,'rgba(14,20,31,.56)');stroke(c,i*153+2,322,i*206-170,H,.7,'rgba(246,210,164,.14)')}
+  for(let i=0;i<105;i++){const x=rnd(i+84)*900,y=327+rnd(i+103)*171;stroke(c,x,y,x+8+rnd(i+37)*66,y-.4,1,'rgba(226,174,137,.08)')}
+  c.fillStyle=radial(c,449,257,520,'rgba(5,17,32,0)','rgba(5,17,32,.47)');c.fillRect(0,0,W,H);
+  c.save();c.translate(145,370);c.rotate(-.18);for(let i=0;i<5;i++){c.beginPath();c.ellipse(0,0,25+i*3,10+i*2,0,0,TAU);c.lineWidth=1.65;c.strokeStyle=i%2?'#795d4c':'#b0956d';c.stroke()}
+  c.beginPath();c.arc(0,-10,19,0,TAU);c.fillStyle=radial(c,-8,-19,28,'#d6f5dd','#204850');c.fill();dot(c,-7,-17,2.5,'#e5fff1');c.restore();
+  c.font='600 10px Georgia,serif';c.fillStyle='#baa895';c.fillText('T I D E   A T E L I E R',42,456);
+  for(const x of [48,852]){dot(c,x,477,4,'#29222c');dot(c,x-1,476,2,'#8c6d5b')}
+}
+function tray(c){
+  c.save();c.shadowBlur=22;c.shadowOffsetY=11;c.shadowColor='rgba(8,16,31,.70)';rect(c,185,391,530,86,27);c.fillStyle=grad(c,0,391,0,477,[[0,'#b09577'],[.30,'#625052'],[.84,'#262130'],[1,'#766075']]);c.fill();c.restore();
+  rect(c,200,398,500,62,23);c.fillStyle=grad(c,0,397,0,462,[[0,'#11293e'],[.65,'#193f51'],[1,'#286773']]);c.fill();c.strokeStyle='#bea18b';c.lineWidth=1;c.stroke();
+  for(let i=0;i<30;i++)stroke(c,224+i*15.5,450,224+i*15.5,453,1,'rgba(190,239,230,.29)');
+  c.font='600 8px Georgia,serif';c.textAlign='center';c.fillStyle='#bbaeaa';c.fillText('P E A R L   T R A Y',450,471);
+}
+function contour(c){c.beginPath();c.moveTo(0,28);c.bezierCurveTo(-33,29,-88,13,-112,-18);c.bezierCurveTo(-122,-32,-115,-42,-103,-48);c.bezierCurveTo(-105,-67,-88,-81,-74,-76);c.bezierCurveTo(-71,-94,-50,-108,-33,-98);c.bezierCurveTo(-23,-113,-6,-120,8,-111);c.bezierCurveTo(29,-116,44,-107,48,-97);c.bezierCurveTo(67,-103,85,-88,87,-76);c.bezierCurveTo(104,-78,119,-63,115,-48);c.bezierCurveTo(131,-38,121,-23,113,-12);c.bezierCurveTo(92,12,49,25,0,28);c.closePath()}
+function shell(c,y,sy,inside,glaze){
+  c.save();c.translate(450,y);c.scale(1,sy);c.shadowColor='rgba(8,20,33,.55)';c.shadowBlur=inside?8:22;c.shadowOffsetY=inside?1:8;contour(c);
+  const g=c.createRadialGradient(-16,-101,4,11,-57,157);
+  (inside?[[0,'#fff1d6'],[.29,'#eac5cf'],[.55,'#9dccc9'],[.79,'#8f7497'],[1,'#ebbaa6']]:[[0,'#edb6a7'],[.28,'#b28383'],[.59,'#946a80'],[.84,'#594764'],[1,'#302844']]).forEach(v=>g.addColorStop(...v));c.fillStyle=g;c.fill();c.shadowBlur=0;c.shadowOffsetY=0;c.save();c.clip();
+  for(let i=0;i<24;i++){const a=(i-11.5)*.105,x=Math.sin(a)*144,yy=-Math.cos(a)*146;c.beginPath();c.moveTo(0,25);c.quadraticCurveTo(x*.70,yy*.54,x,yy);c.strokeStyle=inside?'rgba(255,244,220,.43)':'rgba(255,211,167,.42)';c.lineWidth=inside?1.05:2.9;c.stroke();
+    if(!inside){c.beginPath();c.moveTo(2,25);c.quadraticCurveTo(x*.70+3,yy*.54,x+4,yy);c.strokeStyle='rgba(50,31,59,.39)';c.lineWidth=1.7;c.stroke()}}
+  for(let i=0;i<10;i++){c.beginPath();c.ellipse(-2,20,30+i*11,20+i*8,0,Math.PI+.10,TAU-.12);c.strokeStyle=inside?'rgba(255,228,228,.27)':'rgba(48,26,58,.36)';c.lineWidth=1.3;c.stroke()}
+  for(let i=0;i<55;i++)dot(c,(rnd(i+230)-.5)*211,-108+rnd(i+127)*124,.45+rnd(i+45)*1.4,i%3?'rgba(253,228,194,.21)':'rgba(69,40,77,.31)');
+  c.restore();contour(c);c.strokeStyle=inside?'#fce0c7':'#d8a58c';c.lineWidth=inside?2.1:2;c.stroke();
+  if(glaze){c.beginPath();c.moveTo(-97,-2);c.quadraticCurveTo(-20,29,96,-1);c.strokeStyle='#6c4a61';c.lineWidth=3;c.stroke();c.beginPath();c.moveTo(-91,-1);c.quadraticCurveTo(-12,25,86,0);c.strokeStyle='#d8afa6';c.lineWidth=1;c.stroke()}c.restore();
+}
+function create(canvas){
+  const c=canvas.getContext('2d');if(!c)throw Error('Canvas 2D unavailable');
+  const staticLayer=document.createElement('canvas');staticLayer.width=W;staticLayer.height=H;
+  const bg=staticLayer.getContext('2d');landscape(bg);tray(bg);
+  const origins=['#83d4c3','#77aacd','#c3a2e6','#ebc477','#ee9d9e'];
+  let stock=1,origin=0,dpr=1,width=0,height=0,scale=1,ox=0,oy=0,queue=0,last=0,age=10,open=false,armed=false,slipping=false,phase=0,text='',ttl=0,beads=[],particles=[];
+  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),p=Math.min(2,window.devicePixelRatio||1);if(w===width&&h===height&&p===dpr)return;width=w;height=h;dpr=p;canvas.width=Math.round(w*p);canvas.height=Math.round(h*p);scale=Math.min(w/W,h/H);ox=(w-W*scale)/2;oy=(h-H*scale)/2}
+  function burst(n,x,y,warm){
+    for(let i=0;i<n;i++){const a=Math.random()*TAU,v=35+Math.random()*230;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-85,r:1+Math.random()*3,t:.26+Math.random()*1,k:i%5,warm})}
+    if(particles.length>200)particles.splice(0,particles.length-200)
+  }
+  function schedule(wake=true){if(!queue){if(wake)last=0;queue=requestAnimationFrame(render)}}
+  function label(t){text=String(t);ttl=2.05;schedule()}
+  function render(now){
+    queue=0;resize();const dt=last?cl((now-last)/1000,0,.035):.016;last=now;age+=dt;phase+=dt;
+    c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#182c3e';c.fillRect(0,0,width,height);c.translate(ox,oy);c.scale(scale,scale);c.drawImage(staticLayer,0,0);
+    for(let i=0;i<8;i++)dot(c,276+i*48+Math.sin(phase+i)*21,309-i*6+Math.sin(phase+i*1.4)*11,1.15+i%3*.36,'rgba(223,252,222,.43)');
+    c.save();c.translate(451,351);c.scale(1,.34);c.fillStyle=radial(c,0,0,161,'rgba(9,13,27,.66)','rgba(9,13,27,0)');c.fillRect(-162,-162,324,324);c.restore();
+    if(stock>0||open||age<1.14){
+      const t=open?1-Math.pow(1-cl(age/.43,0,1),3):armed?.25:0,wob=slipping?Math.sin(age*31)*16*Math.exp(-age*5):0;
+      c.save();c.translate(wob,0);c.globalAlpha=stock>0?1:cl((1.36-age)*2.9,0,1);
+      shell(c,331,-.62,true,false);
+      if(t>.11)shell(c,331-t*14,.75+t*.56,true,false);else shell(c,331,.81,false,true);
+      c.restore();
+    }else{
+      c.beginPath();c.ellipse(450,318,106,29,0,0,TAU);c.fillStyle='rgba(121,206,203,.11)';c.fill();c.setLineDash([4,6]);c.strokeStyle='rgba(188,240,225,.42)';c.lineWidth=1;c.stroke();c.setLineDash([]);c.textAlign='center';c.font='16px system-ui,sans-serif';c.fillStyle='#e8d8ba';c.fillText('潮静了 · 暂无贝壳',450,322);
+    }
+    if(stock>0){const k=Number(origin),a=origins[Math.floor(Math.abs(Number.isFinite(k)?k:seed({id:origin})))%origins.length];rect(c,390,348,120,25,13);c.fillStyle='rgba(16,35,48,.91)';c.fill();c.strokeStyle=a;c.lineWidth=1;c.stroke();dot(c,406,360.5,2.5,a);c.font='600 11px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#f7ead8';c.fillText(stock+' 枚贝壳待开',455,364)}
+    let chime=false;
+    for(const b of beads){if(!b.done){b.vy+=dt*452;b.x+=b.vx*dt;b.y+=b.vy*dt;const floor=438-b.r*.48;
+      if(b.y>=floor){b.y=floor;if(b.vy>36){b.vy*=-.38;b.vx*=.78;if(!b.landed){b.landed=true;chime=true}}else{b.vy=0;b.vx*=Math.pow(.035,dt);if(Math.abs(b.vx)<6)b.done=true}}
+      if(b.x<216+b.r||b.x>684-b.r){b.x=cl(b.x,216+b.r,684-b.r);b.vx*=-.43}b.spin+=b.vx*dt*.008
+    }c.save();c.translate(b.x,b.y);c.rotate(b.spin);drawPearl(c,b.p,0,0,b.r);c.restore();if(b.p.special)glint(c,b.x+b.r*.61,b.y-b.r*.72,b.r*.28,'#ffe7ac')}
+    if(chime)sound('ding');
+    for(const p of particles){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;c.globalAlpha=cl(p.t*2.3,0,1);if(p.k===0)glint(c,p.x,p.y,p.r*1.82,p.warm?'#ffdb9e':'#c0f8e9');else dot(c,p.x,p.y,p.r,p.warm?(p.k%2?'#f9e0bb':'#e5b3cb'):(p.k%2?'#baf3ee':'#62c7d4'))}c.globalAlpha=1;particles=particles.filter(p=>p.t>0);
+    if(ttl>0){const y=170-(2.06-ttl)*9,v=text.length>54?text.slice(0,51)+'…':text;c.save();c.globalAlpha=cl(ttl*2,0,1);c.font='italic 600 24px Georgia,serif';c.textAlign='center';const w=Math.min(c.measureText(v).width+42,620);rect(c,450-w/2,y-26,w,41,21);c.fillStyle='rgba(20,42,56,.89)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(248,215,168,.68)';c.stroke();c.fillStyle='#fce0b6';c.fillText(v,450,y+1,w-20);c.restore();ttl-=dt}
+    if(open&&age>(stock>0?1.13:1.36))open=false;if(slipping&&age>.58)slipping=false;
+    if(open||slipping||particles.length||beads.some(b=>!b.done)||ttl>0)schedule(false);
+  }
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>schedule()).observe(canvas);else window.addEventListener('resize',()=>schedule());schedule();
+  return {
+    setState(s){const next=Math.max(0,Number(s.stock)||0),place=s.originIndex??s.origin??0;if(place!==origin||next<stock||next===0)armed=false;stock=next;origin=place;schedule()},
+    arm(){if(stock>0){armed=true;slipping=false;schedule()}},
+    hit(x,y){if(stock<=0||!Number.isFinite(x)||!Number.isFinite(y))return false;resize();return (((x-ox)/scale-450)/135)**2+(((y-oy)/scale-286)/87)**2<=1.10},
+    open(e){
+      open=true;armed=false;slipping=false;age=0;
+      beads=beads.slice(-14);burst(e.empty?36:e.perfect?112:70,450,278,!e.empty);
+      const ps=Array.isArray(e.pearls)?e.pearls:[];ps.forEach((p,i)=>{
+        const r=cl((Number(p.size)||8)*2.44,7,37),spread=i-(ps.length-1)/2,x=450+spread*19;
+        beads.push({p,r,x,y:289-5*i,vx:spread*90+(rnd(seed(p))-.5)*165,vy:-126-(i%4)*27,spin:0,done:false,landed:false})
+      });
+      sound('pop');if(e.empty)sound('clang');if(e.perfect)sound('perfect');label(e.perfect?'完美开壳！':e.empty?'这次是空壳':ps.some(p=>p.special)?'发现稀有珍珠！':ps.length===1?'珍珠出水':ps.length+' 颗珍珠出水');schedule()
+    },
+    slip(){open=false;slipping=true;age=0;burst(35,450,284,false);sound('slip');label('哎呀，贝壳滑了一下')},
+    message:label
+  };
+}
+window.PearlArt={create,drawPearl,sound,mute(v){muted=Boolean(v);if(bus)bus.gain.value=muted?0:.16}};
+})();
+</script>
+<script>(() => {
+"use strict";
+const E = window.PearlEngine, A = window.PearlArt;
+if (!E || !A) throw new Error("Pearl Engine and Art are required");
+const $ = (id) => document.getElementById(id);
+const stage = $("workbench");
+const art = A.create(stage);
+const action = (name) => document.querySelector('[data-action="' + name + '"]');
+const origin = () => E.origins[E.s.origin];
+const tool = () => Number(E.s.tech.tool) || 0;
+const stockNow = () => Number(E.s.stock[E.s.origin]) || 0;
+const byNumber = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+const fmt = (v) => byNumber.format(Number(v) || 0);
+const money = (v) => E.formatMoney ? E.formatMoney(v) : "¥" + fmt(v);
+const finite = (v) => Number.isFinite(Number(v));
+const get = (obj, key, fallback) => obj && obj[key] !== undefined ? obj[key] : fallback;
+const maxList = 30;
+const titles = { farm: "产地与包塘", tech: "科技升级", auction: "拍卖与邮件", collection: "珍品图鉴" };
+
+let tab = "farm";
+let armedAt = 0, armed = false, hold = null, overShell = false, nextAttempt = 0;
+let pointerHandledAt = -Infinity, pointerId = null, keyboardDown = false;
+let lastOpen = null, nextTick = 0, nextSecond = 0, flashUntil = 0, latestAction = 0;
+let needsRender = false;
+const beat = () => performance.now();
+
+function node(type, label, classes) {
+  const n = document.createElement(type);
+  if (label !== undefined) n.textContent = label;
+  if (classes) n.className = classes;
+  return n;
+}
+function button(label, kind, key, disabled = false, classes) {
+  const n = node("button", label, classes);
+  n.type = "button";
+  n.dataset.action = kind;
+  if (key !== undefined) n.dataset.key = key;
+  n.disabled = disabled;
+  return n;
+}
+function row(title, subtitle, right) {
+  const cell = node("div");
+  cell.append(node("strong", title));
+  if (subtitle) cell.append(node("p", subtitle));
+  const wrapper = node("div", undefined, "row");
+  wrapper.append(cell);
+  if (right) wrapper.append(right);
+  return wrapper;
+}
+function metric(title, value) {
+  const wrap = node("div", undefined, "metric");
+  wrap.append(node("span", title), node("b", value));
+  return wrap;
+}
+function empty(label) { return node("p", label, "empty"); }
+function stamp(text, good) {
+  const result = $("result");
+  result.textContent = text;
+  result.className = "result" + (good === true ? " good" : good === false ? " bad" : "");
+  flashUntil = beat() + 3300;
+}
+function queueRender() { needsRender = true; }
+function thisTab(name, focus = false) {
+  if (!Object.hasOwn(titles, name)) return;
+  tab = name;
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    const show = btn.dataset.tab === name;
+    btn.setAttribute("aria-selected", String(show));
+    btn.tabIndex = show ? 0 : -1;
+    $("page-" + btn.dataset.tab).hidden = !show;
+    if (show && focus) btn.focus();
+  });
+  renderTab();
+}
+
+function pearlPreview(p) {
+  const ball = node("canvas", undefined, "pearl-ball");
+  ball.width = ball.height = 84;
+  const ctx = ball.getContext("2d");
+  if (ctx) {
+    try { A.drawPearl(ctx, p, 42, 42, 29); }
+    catch {
+      const glow = ctx.createRadialGradient(32, 29, 2, 42, 42, 31);
+      glow.addColorStop(0, "#fffaf2");
+      glow.addColorStop(.65, E.colors[p.color]?.hex || "#accec2");
+      glow.addColorStop(1, "#1f5061");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(42,42,30,0,Math.PI*2); ctx.fill();
+    }
+  }
+  return ball;
+}
+function description(p) {
+  return (finite(p.size) ? fmt(p.size) + " mm" : "尺寸未知") + " · 圆度 " + fmt(Number(p.round) * 100) + "%" + (p.special ? " · 珍品" : "");
+}
+function pearlRow(p, right, custom, unread = false) {
+  if (!p) return empty("记录缺失");
+  const body = node("div", undefined, "pearl-summary");
+  const words = node("div");
+  words.append(node("strong", E.colors[p.color]?.name || "珍珠"), node("p", custom || description(p)));
+  body.append(pearlPreview(p), words);
+  const wrapper = node("div", undefined, "row" + (unread ? " mail-new" : ""));
+  wrapper.append(body);
+  if (right) wrapper.append(right);
+  return wrapper;
+}
+function updateLast() {
+  const holder = $("last-pearl");
+  const recent = lastOpen && (lastOpen.best || lastOpen.pearls?.at(-1) || lastOpen.pearl);
+  const p = recent && typeof recent === "object" ? recent : E.s.waiting.at(-1);
+  holder.replaceChildren(p ? pearlRow(p, node("b", money(p.value), "price")) : empty("第一颗珍珠等你来开。"));
+}
+function stockTotal() { return E.s.stock.reduce((a, v) => a + (Number(v) || 0), 0); }
+function regionUnlocked(index, item) {
+  if (index === 0 || Number(item.unlock) === 0) return true;
+  const v = E.s.unlocks;
+  if (typeof v[index] === "boolean") return v[index];
+  return v.includes(index) || v.includes(item.id);
+}
+function renderHud() {
+  const s = E.s, current = origin(), lv = tool(), count = stockNow();
+  $("money").textContent = money(s.money);
+  $("stock").textContent = fmt(stockTotal());
+  $("pearl-count").textContent = fmt(s.waiting.length + s.auction.length);
+  $("origin-current").textContent = current.name + " · " + (current.short || current.desc || "选择补给，准备开蚌");
+  $("origin-stock").textContent = fmt(count) + " 只";
+  $("buy-price").textContent = money(E.price());
+  $("mode").textContent = lv >= 3 ? "Lv.3 · 长按连开" : lv >= 2 ? "Lv.2 · 划过开蚌" : "Lv." + lv + " · 手动开壳";
+  const muteBtn = action("mute");
+  muteBtn.textContent = "声音：" + (s.mute ? "关" : "开"); muteBtn.setAttribute("aria-pressed", String(!!s.mute));
+  const unread = Math.max(0, Number(s.unread) || 0);
+  $("mail-dot").hidden = unread === 0;
+  $("mail-dot").textContent = unread > 99 ? "99+" : String(unread);
+  for (const btn of document.querySelectorAll('[data-action="buy"]')) btn.disabled = Number(s.money) < E.price() * Number(btn.dataset.n);
+  const scavengeEligible = typeof E.canScavenge === "function" ? E.canScavenge() : stockTotal() === 0 && s.money < E.price();
+  action("scavenge").disabled = !scavengeEligible;
+  action("scavenge").hidden = !scavengeEligible;
+  $("scavenge-info").textContent = scavengeEligible ? "缺现金也能继续：捡回一只免费贝蚌。" : count === 0 && stockTotal() > 0 ? "其他产地还有库存，可在右侧切换。" : "";
+  $("scavenge-info").hidden = !$("scavenge-info").textContent;
+  action("open").disabled = count <= 0;
+  // Do not leave a queued confirmation active across a tool upgrade/stock exhaustion.
+  if (lv >= 2 || count <= 0) armed = false;
+  $("qte-area").classList.toggle("auto-mode", lv >= 2);
+  $("qte-title").textContent = lv >= 2 ? "开蚌操作" : "开壳时机";
+  $("qte-help").textContent = lv >= 3 ? "长按贝壳、开蚌按钮或空格连开；松开即停。" : lv >= 2 ? "点击 / 触摸贝壳，或用鼠标划过贝壳。" : "点击贝壳、开蚌按钮，或按空格。";
+  const w = qteWidth();
+  $("qte-zone").style.left = ((.5 - w / 2) * 100) + "%";
+  $("qte-zone").style.width = (w * 100) + "%";
+  paintQte();
+  art.setState({ stock: count, origin: s.origin });
+}
+function renderFarm() {
+  const s = E.s;
+  $("origins").replaceChildren(...E.origins.map((item, i) => {
+    const unlocked = regionUnlocked(i, item), selected = i === s.origin;
+    const btn = selected ? node("span", "当前产地", "tag ok") : button(
+      unlocked ? "切换" : "解锁 " + money(item.unlock), "origin-select", i, !unlocked && s.money < item.unlock, unlocked ? "quiet" : "");
+    return row(item.name, (item.desc || item.short || "") + " · 库存 " + fmt(s.stock[i]), btn);
+  }));
+  const o = origin(), lv = Number(s.farm[s.origin]) || 1, fee = o.farm && o.farm[lv];
+  const pond = s.ponds?.[s.origin], hasPond = !!pond;
+  const funded = typeof E.pondUnlocked === "function" ? E.pondUnlocked() : tool() >= 2;
+  const rate = typeof E.rate === "function" ? E.rate(s.origin) : E.farmRates?.[lv - 1];
+  $("farm-summary").replaceChildren(
+    metric("当前产地", o.name), metric("养殖场", E.farmLabels?.[lv - 1] || "Lv." + lv),
+    metric("单只出珠率", fmt(rate * 100) + "%"),
+    metric("整塘价格", money(E.pondPrice())),
+    metric("整塘预计出珠", (E.pondRange ? E.pondRange() : [o.min,o.max]).map(fmt).join("–") + " 颗"),
+    empty(funded ? "预付后可清塘；整塘成色随水质变化。" : "包塘尚未开放：开蚌工具达到 Lv.2 解锁。"));
+  action("farm-up").textContent = finite(fee) && Number(fee) > 0 ? "升级养殖场 · " + money(fee) : "养殖场已满级";
+  action("farm-up").disabled = !finite(fee) || Number(fee) <= 0 || s.money < fee;
+  action("pond-buy").disabled = !funded || hasPond || s.money < E.pondPrice();
+  action("pond-open").disabled = !funded || !hasPond;
+  if (!pond) { $("farm-progress").replaceChildren(empty("当前产地还没有承包中的养殖塘。")); return; }
+  $("farm-progress").replaceChildren(row("已承包池塘", "已按承包时的养殖等级锁定本批，可立即一键清塘。", node("b", "可以清塘", "tag ok")));
+}
+function costAt(upgrade, level) {
+  const value = upgrade.costs && upgrade.costs[level];
+  return Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0;
+}
+function renderTech() {
+  $("tech-list").replaceChildren(...E.tech.map((item) => {
+    const level = Number(E.s.tech[item.id]) || 0, fee = costAt(item, level);
+    const card = node("article", undefined, "card body-pad");
+    const title = row(item.name, item.desc, node("span", "Lv." + level, "tag ok"));
+    const acts = node("div", undefined, "actions");
+    acts.append(button(fee ? "升级 · " + money(fee) : "已满级", "tech-up", item.id, !fee || E.s.money < fee, fee ? "secondary" : "quiet"));
+    const summary = Array.isArray(item.levels) ? item.levels[level] : null;
+    if (typeof summary === "string") title.firstChild.append(node("p", summary));
+    card.append(title, acts);
+    return card;
+  }));
+}
+function timeDue(record) {
+  const due = get(record, "due", get(record, "readyAt", get(record, "end", get(record, "matureAt", 0))));
+  return Number(due) || 0;
+}
+function remaining(due) {
+  const seconds = Math.max(0, Math.ceil((due - Date.now()) / 1000));
+  return seconds > 60 ? Math.floor(seconds / 60) + " 分 " + seconds % 60 + " 秒" : seconds + " 秒";
+}
+function renderAuction() {
+  const s = E.s;
+  const waiting = s.waiting.slice(-maxList).reverse();
+  $("waiting-list").replaceChildren(...(waiting.length ? waiting.map(p => pearlRow(p, button("送去拍卖", "send", p.id, false, "quiet"))) : [empty("暂无待寄售珍珠。")]));
+  if (s.waiting.length > maxList) $("waiting-list").append(empty("显示最新 " + maxList + " 颗。「全部寄售」可处理全部。"));
+  action("send-all").disabled = s.waiting.length === 0;
+  action("auction-auto").textContent = "自动寄售：" + (s.autoAuction ? "开" : "关");
+  action("auction-auto").setAttribute("aria-pressed", String(!!s.autoAuction));
+  $("auction-list").replaceChildren(...(s.auction.length ? s.auction.slice(0,maxList).map(item => {
+    const due = timeDue(item), tag = node("span", remaining(due), "tag");
+    tag.dataset.due = String(due);
+    return pearlRow(item.pearl, tag);
+  }) : [empty("当前没有正在寄售的珍珠。")]));
+  action("mail-read").disabled = !s.unread;
+  $("mail-list").replaceChildren(...(s.mail.length ? s.mail.slice(0,maxList).map((item, i) => {
+    const extra = (item.crit ? "拍卖行暴击成交 · " : "拍卖行成交 · ") + "×" + fmt(item.mult || 1);
+    return pearlRow(item.pearl, node("b", money(item.price), "price"), extra, i < s.unread);
+  }) : [empty("还没有成交邮件；成交后这里会显示进账。")]));
+}
+function renderCollection() {
+  const stats = E.s.stats || {}, colors = stats.colors || [];
+  $("collection").replaceChildren(...E.colors.map((color, i) => {
+    const observed = Boolean(colors[i]);
+    const card = node("div", undefined, "collection-item" + (observed ? "" : " unknown"));
+    card.title = [color.name, color.tier, "价值倍率 ×" + fmt(color.mult)].filter(Boolean).join(" · ");
+    card.append(pearlPreview({ color: i, size: 12, round: 1, value: 0 }), node("strong", color.name), node("div", observed ? "已发现" : "未发现"));
+    return card;
+  }));
+  const best = stats.best;
+  $("collection-stats").replaceChildren(
+    metric("累计开蚌", fmt(stats.opened)),metric("开出珍珠", fmt(stats.pearls)),metric("最大直径", fmt(stats.maxSize) + " mm"),
+    metric("最高圆度", fmt(Number(stats.maxRound) * 100) + "%"),metric("累计入账", money(stats.earned)),
+    row("历史最高估价", best ? description(best) : "开出第一颗珍珠后显示", node("b", best ? money(best.value) : "—", "price")),
+    ...(best ? [pearlRow(best, node("span", "藏品记录", "tag ok"))] : []));
+}
+function renderTab() {
+  if (tab === "farm") renderFarm();
+  else if (tab === "tech") renderTech();
+  else if (tab === "auction") renderAuction();
+  else if (tab === "collection") renderCollection();
+}
+function paintQte(now = beat()) {
+  const lv = tool(), disabled = stockNow() <= 0;
+  $("qte-label").textContent = disabled ? "没有库存，先补给" : lv >= 2 ? (lv >= 3 ? "松开即可停止" : "无需时机判定") : armed ? "绿区成功 · 金线完美" : "第一次打开，第二次落刀";
+  action("open").textContent = lv >= 3 ? "按住开蚌" : lv >= 2 ? "开蚌" : armed ? "现在落刀" : "打开贝壳";
+  const p = qtePosition(now);
+  $("needle").style.left = (p * 100).toFixed(2) + "%";
+  $("qte-track").dataset.phase = armed ? "armed" : "idle";
+  $("qte-track").dataset.hit = Math.abs(p-.5) <= qteWidth()/2 ? "green" : "outside";
+}
+function qteWidth() { return .12 * (tool() === 1 ? 1.8 : 1); }
+function qtePosition(now) {
+  if (!armed) return .06;
+  const lap = tool() === 1 ? 1550 : 1100;
+  const phase = ((now - armedAt + lap * .06) % (2 * lap)) / lap;
+  return phase <= 1 ? phase : 2 - phase;
+}
+function attempt(now = beat(), kind = "click") {
+  if (stockNow() <= 0 || now < nextAttempt || $("reset-dialog").open || document.hidden) return false;
+  const lv = tool();
+  if (kind === "hover" && lv !== 2) return false;
+  latestAction = now;
+  if (lv <= 1) {
+    if (!armed) {
+      armed = true;
+      armedAt = now;
+      nextAttempt = now + 90;
+      stamp("贝壳已打开，绿色区内落刀。");
+      if (art.arm) art.arm();
+      if (art.message) art.message("把握时机 · 绿区落刀");
+      if (A.sound) A.sound("click");
+      paintQte(now);
+      return true;
+    }
+    const p = qtePosition(now);
+    if (Math.abs(p - .5) > qteWidth()/2) {
+      nextAttempt = now + 110;
+      if (art.slip) art.slip();
+      stamp("手滑了！不扣贝蚌，指针继续。", false);
+      return false;
+    }
+    const perfect = Math.abs(p-.5) <= qteWidth() * .04;
+    armed = false;
+    nextAttempt = now + 300;
+    return !!E.open(1, perfect);
+  }
+  armed = false;
+  nextAttempt = now + (lv >= 3 ? 240 : 300);
+  const batch = typeof E.autoBatch === "function" ? Math.max(1, Number(E.autoBatch()) || 1) : 1;
+  return !!E.open(batch, false);
+}
+function clearInput() { hold = null; pointerId = null; keyboardDown = false; overShell = false; }
+function canvasHit(event) {
+  const r = stage.getBoundingClientRect();
+  return art.hit(event.clientX - r.left,event.clientY - r.top);
+}
+function startPointer(event, surface) {
+  if (event.button !== 0 || !event.isPrimary || pointerId !== null || (surface && !canvasHit(event))) return;
+  pointerHandledAt = beat();
+  pointerId = event.pointerId;
+  try { event.currentTarget.setPointerCapture(event.pointerId); } catch (_) {}
+  attempt(pointerHandledAt);
+  if (tool() >= 3) hold = { source: "pointer", next: pointerHandledAt + 350 };
+}
+function endPointer(event) {
+  if (event.pointerId !== pointerId) return;
+  if (hold?.source === "pointer") hold = null;
+  pointerId = null;
+}
+stage.addEventListener("pointermove", event => {
+  if (event.pointerType !== "mouse" || event.buttons !== 0 || (event.movementX === 0 && event.movementY === 0)) return;
+  const inside = canvasHit(event);
+  if (inside && !overShell) attempt(beat(), "hover");
+  overShell = inside;
+});
+stage.addEventListener("pointerleave", () => { overShell = false; });
+stage.addEventListener("pointerdown", event => startPointer(event, true));
+action("open").addEventListener("pointerdown", event => startPointer(event, false));
+for (const element of [stage, action("open")]) {
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) element.addEventListener(event, endPointer);
+}
+window.addEventListener("pointerup", endPointer);
+window.addEventListener("pointercancel", endPointer);
+window.addEventListener("blur", clearInput);
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
+document.addEventListener("keydown", event => {
+  if (event.code !== "Space" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || $("reset-dialog").open) return;
+  if (event.target instanceof Element && event.target.closest("input,textarea,select,[contenteditable],button,[role=button],a") && event.target !== action("open")) return;
+  event.preventDefault();
+  if (event.repeat || keyboardDown) return;
+  keyboardDown = true;
+  const at = beat();
+  attempt(at, "key");
+  if (tool() >= 3) hold = { source: "key", next: at + 350 };
+});
+document.addEventListener("keyup", event => {
+  if (event.code === "Space" && keyboardDown) {
+    keyboardDown = false;
+    if (hold?.source === "key") hold = null;
+  }
+});
+document.querySelector("nav[role=tablist]").addEventListener("keydown", event => {
+  if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+  const ids = Object.keys(titles);
+  const step = event.key === "ArrowRight" ? 1 : -1;
+  const next = event.key === "Home" ? 0 : event.key === "End" ? ids.length-1 : (ids.indexOf(tab) + step + ids.length) % ids.length;
+  event.preventDefault(); thisTab(ids[next],true);
+});
+document.addEventListener("click", event => {
+  const btn = event.target.closest("button");
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.tab) { thisTab(btn.dataset.tab); return; }
+  const verb = btn.dataset.action, key = btn.dataset.key;
+  if (!verb) return;
+  let success = true;
+  const now = beat();
+  switch(verb) {
+    case "open":
+      if (now - pointerHandledAt > 600 || event.detail === 0) attempt(now);
+      return;
+    case "buy": success = E.buy(Number(btn.dataset.n)); if (success) stamp("补给已入库。", true); break;
+    case "scavenge": success = E.scavenge(); if (success) stamp("海边捡到一只贝蚌！", true); break;
+    case "origin-select": success = E.select(Number(key)); if (success) { armed = false; stamp("已切换至 " + origin().name); } break;
+    case "tech-up": success = E.upTech(key); if (success) { if (key === "tool") { armed = false; clearInput(); } stamp("科技升级完成。", true); if (A.sound) A.sound("upgrade"); } break;
+    case "farm-up": success = E.upFarm(); break;
+    case "pond-buy": success = E.pondBuy(); break;
+    case "pond-open": success = E.pondOpen(); break;
+    case "send": success = E.send(key); break;
+    case "send-all": success = E.sendAll(); break;
+    case "auction-auto": E.setAutoAuction(!E.s.autoAuction); break;
+    case "mail-read": E.readMail(); break;
+    case "mute": E.setMute(!E.s.mute); A.mute(!!E.s.mute); break;
+    case "reset": clearInput(); $("reset-dialog").showModal(); return;
+    case "reset-cancel": $("reset-dialog").close(); return;
+    case "reset-confirm": E.reset(); lastOpen = null; armed = false; clearInput(); A.mute(!!E.s.mute); $("reset-dialog").close(); thisTab("farm"); updateLast(); break;
+    default: return;
+  }
+  if (!success) stamp("目前无法执行，请检查库存、现金或解锁条件。", false);
+  if (success && A.sound && verb !== "mute" && verb !== "tech-up" && verb !== "pond-open") A.sound("click");
+  renderHud();
+  renderTab();
+});
+E.onEvent = (event) => {
+  if (!event) return;
+  if (event.type === "open") {
+    lastOpen = event;
+    art.open(event);
+    const found = Array.isArray(event.pearls) ? event.pearls.length : (Number(event.pearlCount) || 0);
+    const salvage = Number(event.empty) > 0 ? " · " + fmt(event.empty) + " 个空壳已回收" : "";
+    stamp((event.perfect ? "完美落刀" : event.pond ? "清塘完成" : "开蚌成功") + " · 收获 " + found + " 颗珍珠" + salvage + "。", true);
+    updateLast();
+  } else if (event.type === "settle" || event.type === "mail") {
+    if (event.type === "mail" && event.mail) {
+      stamp((event.mail.crit ? "拍卖行暴击成交" : "拍卖行成交") + " · " + money(event.mail.price) + " 已到账。", true);
+      if (A.sound) A.sound("mail");
+    } else if (Number(event.coins) > 0 && beat()-latestAction > 700) {
+      stamp("普通珍珠 / 空壳回收 · " + money(event.coins) + " 已到账。", true);
+    }
+  }
+  queueRender();
+};
+function frame(now) {
+  if (now >= nextTick) {
+    nextTick = now + 200;
+    E.tick(Date.now());
+    if (needsRender) { needsRender = false; renderHud(); renderTab(); }
+  }
+  if (hold && tool() >= 3 && now >= hold.next && stockNow() > 0) {
+    hold.next = now + 245;
+    attempt(now, "hold");
+  }
+  if (now >= nextSecond) {
+    nextSecond = now + 250;
+    document.querySelectorAll("[data-due]").forEach(n => {
+      const due = Number(n.dataset.due);
+      n.textContent = remaining(due);
+    });
+  }
+  if (armed) $("needle").style.left = (qtePosition(now)*100).toFixed(2)+"%";
+  if (armed) {
+    const delta=Math.abs(qtePosition(now)-.5);
+    $("qte-track").dataset.hit=delta<=qteWidth()*.04?"gold":delta<=qteWidth()/2?"green":"outside";
+  }
+  if (flashUntil && now > flashUntil) { $("result").textContent = ""; flashUntil = 0; }
+  requestAnimationFrame(frame);
+}
+A.mute(!!E.s.mute);
+renderHud(); updateLast(); thisTab("farm");
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
