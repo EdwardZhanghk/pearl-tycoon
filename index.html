@@ -92,8 +92,8 @@ dialog::backdrop{background:#031014c7}
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.0</p><h1>开蚌大亨</h1></div></div>
- <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>蚌库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.1</p><h1>开蚌大亨</h1></div></div>
+ <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
 <main class="play-grid">
@@ -106,6 +106,7 @@ dialog::backdrop{background:#031014c7}
   <div><p id="result" class="result" role="status" aria-live="polite"></p><p id="qte-help" class="qte-help">点击贝壳、开蚌按钮，或按空格。</p></div>
   <div class="qte-open qte-actions"><button class="primary" type="button" data-action="open" aria-keyshortcuts="Space">开蚌</button><button class="secondary" type="button" data-action="open-batch" hidden>手动批开</button></div>
  </div>
+ <div id="stock-recovery" class="workbench-tail" hidden><p id="stock-recovery-copy" class="muted"></p><div class="actions" id="stock-recovery-actions"></div></div>
  <div class="workbench-tail supplies">
   <div><p class="eyebrow">Supply</p><h3>补给与库存</h3><div class="metric"><span>当前产地</span><b id="origin-stock">0 只</b></div><div class="metric"><span>进货单价</span><b id="buy-price">—</b></div></div>
   <div><div class="actions"><button data-action="buy" data-n="1">买 1 只</button><button data-action="buy" data-n="5">买 5 只</button><button data-action="buy" data-n="20">买 20 只</button></div><div class="actions" style="margin-top:7px"><button class="secondary" data-action="scavenge">退潮海边捡 1 只</button></div><p id="scavenge-info" class="empty"></p></div>
@@ -129,10 +130,10 @@ dialog::backdrop{background:#031014c7}
   </div>
  </section>
  <section id="page-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
-  <div class="section-title"><p class="eyebrow">Workshop Research</p><h2>科技升级</h2><p>投资开蚌手艺，解锁更多玩法。</p></div><div id="tech-list" class="page-grid"></div>
+  <div class="section-title"><p class="eyebrow">Workshop Research</p><h2>科技升级</h2><p>不看在线时长。满足前置科技、金币和图鉴即可升级；部分项目还要求亲手开蚌。</p></div><div id="tech-list" class="page-grid"></div>
  </section>
  <section id="page-auction" role="tabpanel" aria-labelledby="tab-auction" hidden>
-  <div class="section-title"><p class="eyebrow">Pearl Exchange</p><h2>拍卖与邮件</h2><p>成交货款自动入账，明细保存在邮件。</p></div>
+  <div class="section-title"><p class="eyebrow">Pearl Exchange</p><h2>拍卖与邮件</h2><p>成交货款自动入账，明细保存在邮件。<span id="auction-access"></span></p></div>
   <div class="page-grid">
    <article class="card body-pad"><h3>待寄售</h3><div class="actions" style="margin:0 0 8px"><button class="primary" data-action="send-all">全部寄售</button><button data-action="auction-auto" aria-pressed="false">自动寄售：关</button></div><div id="waiting-list"></div></article>
    <article class="card body-pad"><h3>寄售中</h3><div id="auction-list"></div></article>
@@ -154,11 +155,11 @@ dialog::backdrop{background:#031014c7}
   </div>
  </section>
  <section id="page-workshop" role="tabpanel" aria-labelledby="tab-workshop" hidden>
-  <div class="section-title"><p class="eyebrow">Jeweler’s Atelier</p><h2>首饰工坊</h2><p>挑选珠子，制成独一件的首饰，零售或寄拍。</p></div>
+  <div class="section-title"><p class="eyebrow">Jeweler’s Atelier</p><h2>首饰工坊</h2><p>挑选珠子，制成独一件首饰。前期去集市秒收款，解锁南洋后再寄拍。</p></div>
   <div class="page-grid">
    <article class="card body-pad"><h3>工坊等级</h3><div id="workshop-tiers"></div></article>
    <article class="card body-pad"><h3>配方与配珠</h3><div id="workshop-recipes"></div></article>
-   <article class="card body-pad"><h3>成品首饰</h3><div id="workshop-tray" class="scroll-list"></div></article>
+   <article class="card body-pad"><h3>首饰集市</h3><p class="muted" id="market-access"></p><div id="workshop-tray" class="scroll-list"></div></article>
   </div>
  </section>
  <section id="page-collection" role="tabpanel" aria-labelledby="tab-collection" hidden>
@@ -176,7 +177,6 @@ dialog::backdrop{background:#031014c7}
   const MAX_MONEY = 1e15, MAX_STOCK = 1000000, SELL_WAIT = 1350, BOX_LIMIT = 360;
   const SONIC = [1,2,3,5], BASKET = [0,14000,11000,8500,6000], BASKET_CAP=3;
   const FARM_RATES = [.40,.85,1], FARM_LABELS = ['野生捕捞','常规人工养殖场','精品控温养殖场'];
-  const minute=60000, GRACE=16000;
   const origins = [
     {id:'zhuji',name:'诸暨淡水河蚌',short:'诸暨',desc:'淡水野蚌适合练手。碎珠可接批发订单。',unlock:0,cost:3,base:5,shell:2,pond:650,min:25,max:65,farm:[0,390,2980]},
     {id:'akoya',name:'日本宇和岛 Akoya',short:'宇和岛',desc:'冷白、樱花粉与银蓝更常见，擅长近圆和正圆。',unlock:330,cost:32,base:23,shell:14,pond:2350,min:30,max:70,farm:[0,1850,9700]},
@@ -221,7 +221,7 @@ dialog::backdrop{background:#031014c7}
   const fresh=()=>({version:2,money:25,origin:0,stock:[3,0,0,0],farm:[1,1,1,1],unlocks:[true,false,false,false],
     tech:Object.fromEntries(tech.map(t=>[t.id,0])),stats:freshStats(),book:freshBook(),box:[],boxLimit:BOX_LIMIT,
     orders:[],jewelry:[],workshop:{},filter:'smart',auction:[],mail:[],autoAuction:false,mute:false,unread:0,
-    ponds:[null,null,null,null],pondLicense:false,settles:[],basketStock:[0,0,0,0],basketDue:0,basketProgress:0,activeMs:0,
+    ponds:[null,null,null,null],pondLicense:false,settles:[],basketStock:[0,0,0,0],basketDue:0,basketProgress:0,
     serial:0,seed:((Date.now()^Math.random()*0x100000000)>>>0)||27264});
   function activePearl(p){
     return p&&typeof p==='object'&&(typeof p.id==='string'||Number.isFinite(p.id))&&Number.isFinite(p.value)&&p.value>=0
@@ -269,7 +269,7 @@ dialog::backdrop{background:#031014c7}
     s.basketStock=origins.map((_,i)=>Math.min(s.stock[i],int(saved.basketStock?.[i],0,BASKET_CAP)));
     s.basketDue=old?0:Math.max(0,finite(s.basketDue));
     s.basketProgress=int(s.basketProgress,0,7);
-    s.activeMs=old?Math.min(12*minute,Math.max(s.stats.opened*4000,(s.tech.tool>=2?9:0)*minute)):clamp(finite(s.activeMs),0,1e10);
+    delete s.activeMs; // Ignore the old play-clock gate; the rest of the save stays compatible.
     s.stats.manual=old?Math.min(s.stats.opened,65):Math.min(s.stats.manual,s.stats.opened);
     s.autoAuction=old?false:s.autoAuction===true;
     s.filter=allowedFilter(s.filter)?s.filter:'smart';
@@ -289,7 +289,7 @@ dialog::backdrop{background:#031014c7}
     }
     return s;
   }
-  let clock=Date.now(),lastTick=clock,activeUntil=0,lastFlush=clock,serialized=null,storageStatus='unavailable',checkpointAt=0;
+  let clock=Date.now(),lastFlush=clock,serialized=null,storageStatus='unavailable',checkpointAt=0;
   const primary=parse(KEY),fallbackCandidate=primary?.version===2?null:parse(BACKUP);
   const fromDisk=primary?.version===2?primary:fallbackCandidate?.version===2?fallbackCandidate:parse(OLD_KEY);
   let s=hydrate(fromDisk), expectedPrimary=null;
@@ -328,7 +328,7 @@ dialog::backdrop{background:#031014c7}
     }catch{storageStatus='unavailable';lastFlush=clock;return false;}
   }
   function emit(ev){try{if(typeof E.onEvent==='function')E.onEvent(ev);}catch(error){root.console?.error(error);}}
-  function touch(){clock=Math.max(clock,Date.now());activeUntil=clock+GRACE;}
+  function touch(){clock=Math.max(clock,Date.now());}
   function action(kind,{activity=true}={}){if(activity)touch();save();emit({type:'change',action:kind});return true;}
   function rand(){let x=s.seed>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;return (s.seed=x>>>0)/0x100000000;}
   const range=(a,b)=>a+(b-a)*rand(), level=id=>s.tech[id]||0, validOrigin=i=>Number.isInteger(i)&&i>=0&&i<4;
@@ -362,48 +362,72 @@ dialog::backdrop{background:#031014c7}
   E.rate=(i=s.origin,perfect=false)=>validOrigin(i)?Math.min(1,FARM_RATES[s.farm[i]-1]+.02*level('nucleus')+bonus().rate+(perfect?.055:0)):0;
   E.autoBatch=()=>{
     let owned=level('sonic');
-    // Legacy upgrades remain owned, but unlock their new batch sizes only
-    // when the same V2 discovery and active-play requirements are reached.
+    // Older saves keep the purchased level, but still satisfy the new mastery checks.
     for(;owned>0;owned--){
-      const [books,manual,minutes]=sonicGates[owned-1];
-      if(E.bookCount()>=books&&s.stats.manual>=manual&&s.activeMs>=minutes*minute)break;
+      const [books,manual,...prereqs]=sonicGates[owned-1];
+      if(E.bookCount()>=books&&s.stats.manual>=manual&&prereqs.every(r=>r.ok()))break;
     }
     return SONIC[owned];
   };
   E.basketCap=BASKET_CAP;
   E.basketInterval=()=>BASKET[level('basket')];
   E.basketRemaining=()=>Math.max(0,s.basketDue-Math.max(clock,Date.now()));
-  const ORIGIN_GATES=[[0,0,0],[5,48,10],[12,112,22],[17,158,30]];
-  const POND={cost:960,books:9,manual:94,minutes:19};
-  const toolGates=[[0,0,0],[4,40,8.5],[16,140,25]];
-  const sonicGates=[[17,152,29],[21,190,35],[22,235,43]];
+  const needs=(label,ok)=>({label,ok});
+  const needTech=(id,lv)=>needs(techById[id].name+' Lv.'+lv,()=>level(id)>=lv);
+  const needFarm=(i,lv)=>needs(origins[i].short+'养殖场 Lv.'+lv,()=>s.unlocks[i]&&s.farm[i]>=lv);
+  const needOrigin=i=>needs('解锁'+origins[i].short,()=>!!s.unlocks[i]);
+  const needWorkshop=lv=>needs('首饰工坊 Lv.'+lv,()=>Number(s.workshop?.level||0)>=lv);
+  const ORIGIN_GATES=[
+    [0,0],
+    [5,48,needTech('tool',2)],
+    [12,112,needFarm(1,2),needWorkshop(2)],
+    [17,158,needFarm(2,2),needWorkshop(3)],
+  ];
+  const toolGates=[[0,0],[4,40,needTech('recycle',1)],[16,140,needOrigin(2),needTech('nucleus',2)]];
+  const sonicGates=[
+    [17,152,needTech('tool',3),needFarm(2,2)],
+    [21,190,needOrigin(3),needTech('nutrition',3)],
+    [22,235,needFarm(3,3),needTech('round',3)],
+  ];
+  const basketGates=[[4,30,needTech('tool',1)],[8,75,needTech('tool',2)],[12,110,needTech('nucleus',2)],[16,140,needTech('nutrition',2)]];
+  E.auctionUnlocked=()=>!!s.unlocks[2];
+  E.auctionRequirement='解锁第 3 产地「澳洲南洋海域」后开放拍卖行';
   function requirement(kind,id){
-    let cost=0,books=0,manual=0,minutes=0,locked=false;
+    let cost=0,books=0,manual=0,prereqs=[],locked=false;
     if(kind==='origin'&&validOrigin(id)){
-      if(!s.unlocks[id]){cost=origins[id].unlock;[books,manual,minutes]=ORIGIN_GATES[id];}
+      if(!s.unlocks[id]){cost=origins[id].unlock;[books,manual,...prereqs]=ORIGIN_GATES[id];}
     }else if(kind==='tech'&&Object.hasOwn(techById,id)){
       const current=level(id),t=techById[id];
       if(current>=t.costs.length)locked=true;
       else {
         cost=t.costs[current];
-        if(id==='tool')[books,manual,minutes]=toolGates[current];
-        else if(id==='sonic')[books,manual,minutes]=sonicGates[current];
-        else if(id==='basket'){[books,manual,minutes]=[[4,30,6],[8,75,13],[12,110,20],[16,140,27]][current];}
-        else if(current>=2)[books,manual,minutes]=current===2?[6,55,10]:[12,108,19];
+        if(id==='tool')[books,manual,...prereqs]=toolGates[current];
+        else if(id==='sonic')[books,manual,...prereqs]=sonicGates[current];
+        else if(id==='basket')[books,manual,...prereqs]=basketGates[current];
+        else if(current>=2)[books,manual,...prereqs]=current===2?[6,55,needOrigin(1)]:[12,108,needOrigin(2)];
       }
     }else if(kind==='pond'){
-      if(!s.pondLicense)({cost,books,manual,minutes}=POND);
+      if(!s.pondLicense){
+        cost=960;books=9;manual=94;
+        prereqs=[needTech('tool',2),needs('任一养殖场 Lv.2',()=>s.farm.some((grade,i)=>s.unlocks[i]&&grade>=2))];
+      }
     }else if(kind==='farm'){
-      const f=s.farm[s.origin];if(f===3)locked=true;
-      else {cost=origins[s.origin].farm[f];[books,manual,minutes]=f===1?[4,25,5]:[11,95,17];}
+      const i=s.origin,f=s.farm[i];if(f===3)locked=true;
+      else {
+        cost=origins[i].farm[f];[books,manual]=f===1?[4,25]:[11,95];
+        const line=['nucleus','round','nutrition','nutrition'][i];
+        prereqs=[needTech(line,f===1?1:2)];
+        if(i===3)prereqs.push(needTech('nucleus',f===1?2:3));
+      }
     }else locked=true;
-    let text='';
-    if(locked)text='已满级或不可用';
-    else if(s.activeMs<minutes*minute)text='活跃时长 '+(s.activeMs/minute).toFixed(1)+' / '+minutes+' 分钟';
-    else if(s.stats.manual<manual)text='亲手开蚌 '+s.stats.manual+' / '+manual+' 只';
-    else if(E.bookCount()<books)text='图鉴 '+E.bookCount()+' / '+books+' 项';
-    else if(s.money<cost)text='金币不足，还差 '+E.formatMoney(cost-s.money);
-    return {ok:!text,cost,books,manual,minutes,text};
+    const missing=prereqs.filter(v=>!v.ok()).map(v=>v.label);
+    const blockers=locked?['已满级或不可用']:[
+      ...missing.map(v=>'需 '+v),
+      ...(E.bookCount()<books?['图鉴 '+E.bookCount()+'/'+books+' 项']:[]),
+      ...(s.stats.manual<manual?['亲手开蚌 '+s.stats.manual+'/'+manual+' 只']:[]),
+      ...(s.money<cost?['还差 '+E.formatMoney(cost-s.money)]:[]),
+    ];
+    return {ok:blockers.length===0,cost,books,manual,prereqs:prereqs.map(v=>v.label),text:blockers.join(' · ')};
   }
   E.gate=requirement;
   E.buy=(n=1)=>{
@@ -463,7 +487,7 @@ dialog::backdrop{background:#031014c7}
       special:round>=.90||size>=13||c>=6,origin:i,perfect:!!perfect};
   }
   function queueAuction(item,opts={}){
-    if(!item||!Number.isFinite(item.value)||item.value<0)return false;
+    if(!E.auctionUnlocked()||!item||!Number.isFinite(item.value)||item.value<0)return false;
     clock=Math.max(clock,Date.now());
     const crit=rand()<clamp(finite(opts.critChance,.035),0,1);
     let duration=opts.duration;
@@ -488,14 +512,15 @@ dialog::backdrop{background:#031014c7}
     touch();save();emit({type:'settle',coins,source:'retail'});return true;
   };
   E.send=id=>{
-    const idx=s.box.findIndex(p=>p.special&&String(p.id)===String(id));if(idx<0)return false;
-    queueAuction(s.box.splice(idx,1)[0]);return action('auction');
+    const idx=s.box.findIndex(p=>p.special&&String(p.id)===String(id));if(idx<0||!queueAuction(s.box[idx]))return false;
+    s.box.splice(idx,1);return action('auction');
   };
   E.sendAll=()=>{
-    const list=s.box.filter(p=>p.special);if(!list.length)return false;
-    s.box=s.box.filter(p=>!p.special);for(const p of list)queueAuction(p);return action('auction-all');
+    if(!E.auctionUnlocked())return false;
+    let n=0;s.box=s.box.filter(p=>{if(!p.special||!queueAuction(p))return true;n++;return false;});
+    return n>0&&action('auction-all');
   };
-  E.setAutoAuction=v=>{s.autoAuction=!!v;return action('automatic-auction',{activity:false});};
+  E.setAutoAuction=v=>{if(v&&!E.auctionUnlocked())return false;s.autoAuction=!!v;return action('automatic-auction',{activity:false});};
   E.setMute=v=>{s.mute=!!v;return action('mute',{activity:false});};
   E.readMail=()=>{s.unread=0;return action('mail-read',{activity:false});};
   function basketAward(kind){
@@ -511,7 +536,7 @@ dialog::backdrop{background:#031014c7}
       logPearl(s.book,p);s.stats.pearls++;s.stats.colors[p.color]++;
       if(!s.stats.best||p.value>s.stats.best.value)s.stats.best=p;
       s.stats.maxSize=Math.max(s.stats.maxSize,p.size);s.stats.maxRound=Math.max(s.stats.maxRound,p.round);
-      if(p.special&&s.autoAuction)queueAuction(p);
+      if(p.special&&s.autoAuction&&queueAuction(p)){}
       else if(keep(p)&&s.box.length<BOX_LIMIT){s.box.push(p);kept++;}
       else {sale+=p.value;sold++;if(keep(p))overflow++;}
     }
@@ -547,18 +572,14 @@ dialog::backdrop{background:#031014c7}
     return collect(i,Array.from({length:qty},()=>makePearl(i,pond.grade,false,grade)),0,false,{pond:true,count:qty});
   };
   E.reset=()=>{
-    s=fresh();clock=Date.now();lastTick=clock;activeUntil=0;lastFlush=clock;checkpointAt=clock+60000;
+    s=fresh();clock=Date.now();lastFlush=clock;checkpointAt=clock+60000;
     attachWaiting();
     const ok=save();
     if(ok)try{root.localStorage.removeItem(BACKUP);}catch{}
     emit({type:'change',action:'reset',saved:ok});return true;
   };
   E.tick=time=>{
-    const t=Math.max(clock,epoch(time)),delta=t-lastTick;clock=t;
-    if(delta>=70){
-      if(delta<=1800&&lastTick<activeUntil)s.activeMs+=Math.max(0,Math.min(t,activeUntil)-lastTick);
-      lastTick=t;
-    }
+    clock=Math.max(clock,epoch(time));
     const msgs=[],due=s.settles.filter(r=>r.due<=clock);let changed=false;
     if(due.length){
       s.settles=s.settles.filter(r=>r.due>clock);
@@ -844,6 +865,7 @@ dialog::backdrop{background:#031014c7}
   E.auctionJewelry = id=>{
     const s=initialize(), i=s.jewelry.findIndex(p=>p.id===id);
     if(i<0) return fail('珠宝不在库存中');
+    if(!E.auctionUnlocked()) return fail(E.auctionRequirement);
     const item=s.jewelry[i];
     const auction=E.queueAuction(item,{kind:'jewelry',low:1.5,high:3.6,critLow:5,critHigh:5,
       critChance:item.jackpot?.04:0});
@@ -1075,7 +1097,7 @@ const titles = { farm: "产地与包塘", tech: "科技升级", auction: "拍卖
 let tab = "farm";
 let armedAt = 0, armed = false, nextAttempt = 0;
 let pointerHandledAt = -Infinity, pointerId = null, keyboardDown = false;
-let lastOpen = null, nextTick = 0, nextSecond = 0, nextGatePaint = 0, flashUntil = 0, latestAction = 0;
+let lastOpen = null, nextTick = 0, nextSecond = 0, flashUntil = 0, latestAction = 0;
 let needsRender = false, boxView = "all", previewRecipe = null, lastNoticeUntil = 0;
 const beat = () => performance.now();
 const pearlBox = () => E.s.box || E.s.waiting || [];
@@ -1183,12 +1205,12 @@ function regionUnlocked(index, item) {
 function renderHud() {
   const s = E.s, current = origin(), lv = tool(), count = stockNow();
   $("money").textContent = money(s.money);
-  $("stock").textContent = fmt(stockTotal());
+  $("stock").textContent = fmt(count);
   $("pearl-count").textContent = fmt(pearlBox().length);
   $("origin-current").textContent = current.name + " · " + (current.short || current.desc || "选择补给，准备开蚌");
   $("origin-stock").textContent = fmt(count) + " 只";
   $("buy-price").textContent = money(E.price());
-  $("mode").textContent = lv >= 2 ? "Lv.2 · 点击秒开" : "Lv." + lv + " · 手动开壳";
+  $("mode").textContent = lv >= 2 ? "Lv." + lv + " · 点击秒开" : "Lv." + lv + " · 手动开壳";
   const muteBtn = action("mute");
   muteBtn.textContent = "声音：" + (s.mute ? "关" : "开"); muteBtn.setAttribute("aria-pressed", String(!!s.mute));
   const unread = Math.max(0, Number(s.unread) || 0);
@@ -1198,8 +1220,18 @@ function renderHud() {
   const scavengeEligible = typeof E.canScavenge === "function" ? E.canScavenge() : stockTotal() === 0 && s.money < E.price();
   action("scavenge").disabled = !scavengeEligible;
   action("scavenge").hidden = !scavengeEligible;
-  $("scavenge-info").textContent = scavengeEligible ? "缺现金也能继续：捡回一只免费贝蚌。" : count === 0 && stockTotal() > 0 ? "其他产地还有库存，可在右侧切换。" : "";
+  $("scavenge-info").textContent = scavengeEligible ? "缺现金也能继续：捡回一只免费贝蚌。" : "";
   $("scavenge-info").hidden = !$("scavenge-info").textContent;
+  const recover=$("stock-recovery"), choices=$("stock-recovery-actions"), copy=$("stock-recovery-copy");
+  const alternatives=count===0 ? E.origins.map((o,i)=>({o,i,stock:s.stock[i],price:E.price(i)}))
+    .filter(x=>x.i!==s.origin&&s.unlocks[x.i]) : [];
+  const stocked=alternatives.filter(x=>x.stock>0);
+  const cheap=count===0&&stockTotal()===0&&s.money<E.price()
+    ? alternatives.filter(x=>s.money>=x.price).sort((a,b)=>a.price-b.price)[0] : null;
+  recover.hidden=!(stocked.length||cheap);
+  copy.textContent=stocked.length?"当前产地没有蚌，其他产地有库存。切换免费。":cheap?"当前产地买不起，可以免费切到下面这个产地进货。":"";
+  choices.replaceChildren(...(stocked.length?stocked:cheap?[cheap]:[]).map(x=>
+    button("切换到"+x.o.short+" · "+(x.stock?fmt(x.stock)+" 只":money(x.price)+"/只"),"origin-select",x.i,false,"secondary")));
   action("open").disabled = count <= 0;
   const batch = action("open-batch");
   batch.hidden = lv < 2 || shellBatch() === 1;
@@ -1279,13 +1311,16 @@ function remaining(due) {
 }
 function renderAuction() {
   const s = E.s;
+  const open=E.auctionUnlocked();
+  $("auction-access").textContent=" · "+(open?"拍卖行已开放。":"🔒 "+E.auctionRequirement+"。旧寄拍照常结算。");
   const specials = pearlBox().filter(p=>p.special);
   const waiting = specials.slice(-maxList).reverse();
-  $("waiting-list").replaceChildren(...(waiting.length ? waiting.map(p => pearlRow(p, button("送去拍卖", "send", p.id, false, "quiet"))) : [empty("暂无待寄售珍珠。")]));
+  $("waiting-list").replaceChildren(...(waiting.length ? waiting.map(p => pearlRow(p, button("送去拍卖", "send", p.id, !open, "quiet"))) : [empty("暂无待寄售珍珠。")]));
   if (specials.length > maxList) $("waiting-list").append(empty("显示最新 " + maxList + " 颗。「全部寄售」可处理全部。"));
-  action("send-all").disabled = specials.length === 0;
-  action("auction-auto").textContent = "自动寄售：" + (s.autoAuction ? "开" : "关");
-  action("auction-auto").setAttribute("aria-pressed", String(!!s.autoAuction));
+  action("send-all").disabled = !open || specials.length === 0;
+  action("auction-auto").disabled = !open;
+  action("auction-auto").textContent = "自动寄售：" + (open && s.autoAuction ? "开" : "关");
+  action("auction-auto").setAttribute("aria-pressed", String(open && !!s.autoAuction));
   $("auction-list").replaceChildren(...(s.auction.length ? s.auction.slice(0,maxList).map(item => {
     const due = timeDue(item), tag = node("span", remaining(due), "tag");
     tag.dataset.due = String(due);
@@ -1367,7 +1402,7 @@ function renderBox() {
   list.replaceChildren(...(matching.length?matching.slice(-60).reverse().map(p=>{
     const actions=node("div",undefined,"actions");
     actions.append(button("出售","sell-pearl",p.id,false,"quiet"));
-    if(p.special) actions.append(button("寄拍","send",p.id,false,"secondary"));
+    if(p.special&&E.auctionUnlocked()) actions.append(button("寄拍","send",p.id,false,"secondary"));
     return pearlRow(p,actions,description(p)+" · "+money(p.value));
   }):[empty("没有符合筛选的珠子。")]));
   list.scrollTop=y;
@@ -1424,12 +1459,15 @@ function renderWorkshop() {
     }
     return card;
   }));
-  const stock=workshop.jewelry || [];
+  const stock=workshop.jewelry || [], auctionOpen=E.auctionUnlocked();
+  $("market-access").textContent=workshop.level===0?"解锁学徒工坊，做出第一件首饰就能在这里卖。":
+    "集市按成品估价 ×1.0 立即结账。"+(auctionOpen?"拍卖按成品估价 ×1.5–3.6，稀有套装有机会达 ×5。":"🔒 "+E.auctionRequirement+"。");
   $("workshop-tray").replaceChildren(...(stock.length?stock.map(item=>{
     const card=node("div",undefined,"minicard");
     card.append(jewelCanvas(item),row(item.name || "工坊首饰",item.bonusLabel,node("strong",money(item.value),"price")));
     const actions=node("div",undefined,"actions");
-    actions.append(button("零售","jewelry-sell",item.id,false,"secondary"),button("送去拍卖","jewelry-auction",item.id,false,"primary"));
+    actions.append(button("集市卖出 · "+money(item.value),"jewelry-sell",item.id,false,"secondary"),
+      button("送去拍卖","jewelry-auction",item.id,!auctionOpen,"primary"));
     card.append(actions);return card;
   }):[empty("制作好的首饰会收纳在这里。")]));
 }
@@ -1596,7 +1634,7 @@ document.addEventListener("click", event => {
       return;
     case "buy": success = E.buy(Number(btn.dataset.n)); if (success) stamp("补给已入库。", true); break;
     case "scavenge": success = E.scavenge(); if (success) stamp("海边捡到一只贝蚌！", true); break;
-    case "origin-select": success = E.select(Number(key)); if (success) { armed = false; stamp("已切换至 " + origin().name); } break;
+    case "origin-select": success = E.select(Number(key)); if (success) { armed = false; clearInput(); stamp("已切换至 " + origin().name); } break;
     case "tech-up": success = E.upTech(key); if (success) { if (key === "tool") { armed = false; clearInput(); } stamp("科技升级完成。", true); if (A.sound) A.sound("upgrade"); } break;
     case "farm-up": success = E.upFarm(); break;
     case "pond-license": success = E.buyPondLicense(); break;
@@ -1613,8 +1651,8 @@ document.addEventListener("click", event => {
     case "order-deliver": success = business(E.deliverOrder(key), "已交付收购单，款项已到账。"); break;
     case "workshop-unlock": success = business(E.unlockWorkshop(Number(key)), "工坊等级已提升。"); break;
     case "recipe-preview": previewRecipe = previewRecipe === key ? null : key; renderWorkshop(); return;
-    case "recipe-craft": success = business(E.craftJewelry(key), "已制成首饰，可零售或送去寄拍。"); break;
-    case "jewelry-sell": success = business(E.sellJewelry(key), "首饰已零售，款项已到账。"); break;
+    case "recipe-craft": success = business(E.craftJewelry(key), "已制成首饰，可在集市卖出。"); break;
+    case "jewelry-sell": success = business(E.sellJewelry(key), "首饰已在集市售出，款项已到账。"); break;
     case "jewelry-auction": success = business(E.auctionJewelry(key), "成品首饰已送去拍卖。"); break;
     case "mail-read": E.readMail(); break;
     case "mute": E.setMute(!E.s.mute); A.mute(!!E.s.mute); break;
@@ -1674,10 +1712,6 @@ function frame(now) {
       const due = Number(n.dataset.due);
       n.textContent = remaining(due);
     });
-  }
-  if (now >= nextGatePaint) {
-    nextGatePaint=now+5000;
-    if ((tab==="tech"||tab==="farm")&&!$("page-"+tab).contains(document.activeElement)) renderTab();
   }
   if (armed) $("needle").style.left = (qtePosition(now)*100).toFixed(2)+"%";
   if (armed) {
