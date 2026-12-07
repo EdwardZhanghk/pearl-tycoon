@@ -92,7 +92,7 @@ dialog::backdrop{background:#031014c7}
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.1</p><h1>开蚌大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.1.1</p><h1>开蚌大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
@@ -155,7 +155,7 @@ dialog::backdrop{background:#031014c7}
   </div>
  </section>
  <section id="page-workshop" role="tabpanel" aria-labelledby="tab-workshop" hidden>
-  <div class="section-title"><p class="eyebrow">Jeweler’s Atelier</p><h2>首饰工坊</h2><p>挑选珠子，制成独一件首饰。前期去集市秒收款，解锁南洋后再寄拍。</p></div>
+  <div class="section-title"><p class="eyebrow">Jeweler’s Atelier</p><h2>首饰工坊</h2><p>挑选珠子，制成独一件首饰。集市立即到账；宇和岛＋银饰工坊开放首饰寄拍，均免手续费。</p></div>
   <div class="page-grid">
    <article class="card body-pad"><h3>工坊等级</h3><div id="workshop-tiers"></div></article>
    <article class="card body-pad"><h3>配方与配珠</h3><div id="workshop-recipes"></div></article>
@@ -178,8 +178,8 @@ dialog::backdrop{background:#031014c7}
   const SONIC = [1,2,3,5], BASKET = [0,14000,11000,8500,6000], BASKET_CAP=3;
   const FARM_RATES = [.40,.85,1], FARM_LABELS = ['野生捕捞','常规人工养殖场','精品控温养殖场'];
   const origins = [
-    {id:'zhuji',name:'诸暨淡水河蚌',short:'诸暨',desc:'淡水野蚌适合练手。碎珠可接批发订单。',unlock:0,cost:3,base:5,shell:2,pond:650,min:25,max:65,farm:[0,390,2980]},
-    {id:'akoya',name:'日本宇和岛 Akoya',short:'宇和岛',desc:'冷白、樱花粉与银蓝更常见，擅长近圆和正圆。',unlock:330,cost:32,base:23,shell:14,pond:2350,min:30,max:70,farm:[0,1850,9700]},
+    {id:'zhuji',name:'诸暨淡水河蚌',short:'诸暨',desc:'淡水野蚌适合练手。碎珠可接批发订单。',unlock:0,cost:5,base:6,shell:4.2,pond:650,min:25,max:65,farm:[0,390,2980]},
+    {id:'akoya',name:'日本宇和岛 Akoya',short:'宇和岛',desc:'冷白、樱花粉与银蓝更常见，擅长近圆和正圆。',unlock:175,cost:36,base:7,shell:24,pond:2350,min:30,max:70,farm:[0,1850,9700]},
     {id:'australia',name:'澳洲南洋海域',short:'澳洲南洋',desc:'南洋大珠以浓金、银蓝和巨型白珠见长。',unlock:6300,cost:150,base:83,shell:65,pond:11200,min:30,max:75,farm:[0,8900,44000]},
     {id:'tahiti',name:'大溪地黑蝶贝秘境',short:'大溪地',desc:'黑蝶贝孕育孔雀绿、茄紫与极光晕彩。',unlock:38000,cost:720,base:360,shell:280,pond:58000,min:35,max:85,farm:[0,49000,169000]},
   ];
@@ -189,8 +189,8 @@ dialog::backdrop{background:#031014c7}
     ['孔雀绿',9,'#388e73'],['茄紫',12,'#785395'],['极光晕彩',25,'#71c6d1'],
   ].map(([name,mult,hex],i)=>Object.freeze({name,mult,hex,tier:Math.floor(i/3)}));
   const tech=[
-    {id:'tool',name:'撬壳工具',desc:'练手先用 QTE；杠杆钳可跳过判定，液压更快响应每一次主动点击。',costs:[52,340,11600],levels:['生锈小刀','专业开蚌刀','杠杆撬壳钳','气动液压开蚌机']},
-    {id:'recycle',name:'贝壳回收加工',desc:'每级空壳保底 +10%，越升级越贵。',costs:[38,145,620,3050],levels:['无','清洗','抛光','分类','再生工坊']},
+    {id:'tool',name:'撬壳工具',desc:'练手先用 QTE；杠杆钳可跳过判定，液压更快响应每一次主动点击。',costs:[35,110,11600],levels:['生锈小刀','专业开蚌刀','杠杆撬壳钳','气动液压开蚌机']},
+    {id:'recycle',name:'贝壳回收加工',desc:'每级空壳保底 +10%，越升级越贵。',costs:[25,145,620,3050],levels:['无','清洗','抛光','分类','再生工坊']},
     {id:'nucleus',name:'人工插核技术',desc:'每级出珠率 +2 个百分点，略有多珠机会。',costs:[140,520,2350,9900],levels:['无','简单插核','定位插核','双芯','精密多芯']},
     {id:'round',name:'正圆培育',desc:'每级圆度 +0.009，帮助收集近圆与正圆珠。',costs:[155,620,2790,11600],levels:['无','洁水','恒流','慢转','镜面级']},
     {id:'nutrition',name:'水域营养',desc:'每级尺寸 +0.20 mm，小幅提升彩珠概率。',costs:[175,720,3200,13800],levels:['无','藻盐','营养配方','分区补给','微量调控']},
@@ -352,7 +352,8 @@ dialog::backdrop{background:#031014c7}
     let n=rand()*weights.reduce((a,b)=>a+b,0);
     for(let i=0;i<weights.length;i++){n-=weights[i];if(n<0)return i;}return 0;
   }
-  E.price=(i=s.origin)=>validOrigin(i)?Math.ceil(origins[i].cost*[1,1.46,1.98][s.farm[i]-1]):Infinity;
+  const gradePrice=(i,grade)=>Math.ceil(origins[i].cost*[1,1.46,1.98][grade-1]);
+  E.price=(i=s.origin)=>validOrigin(i)?gradePrice(i,s.farm[i]):Infinity;
   E.shellPrice=(i=s.origin)=>validOrigin(i)?cash(origins[i].shell*(1+.10*level('recycle'))):0;
   E.pondPrice=(i=s.origin)=>validOrigin(i)?Math.ceil(origins[i].pond*[1,1.65,2.28][s.farm[i]-1]):Infinity;
   E.pondRange=(i=s.origin)=>{
@@ -391,6 +392,8 @@ dialog::backdrop{background:#031014c7}
   ];
   const basketGates=[[4,30,needTech('tool',1)],[8,75,needTech('tool',2)],[12,110,needTech('nucleus',2)],[16,140,needTech('nutrition',2)]];
   E.auctionUnlocked=()=>!!s.unlocks[2];
+  E.jewelryAuctionUnlocked=()=>E.auctionUnlocked()||!!s.unlocks[1]&&Number(s.workshop?.level||0)>=2;
+  E.jewelryAuctionRequirement='解锁宇和岛并升级银饰工坊 Lv.2，即可寄拍首饰';
   E.auctionRequirement='解锁第 3 产地「澳洲南洋海域」后开放拍卖行';
   function requirement(kind,id){
     let cost=0,books=0,manual=0,prereqs=[],locked=false;
@@ -487,7 +490,7 @@ dialog::backdrop{background:#031014c7}
       special:round>=.90||size>=13||c>=6,origin:i,perfect:!!perfect};
   }
   function queueAuction(item,opts={}){
-    if(!E.auctionUnlocked()||!item||!Number.isFinite(item.value)||item.value<0)return false;
+    if(!(opts.kind==='jewelry'?E.jewelryAuctionUnlocked():E.auctionUnlocked())||!item||!Number.isFinite(item.value)||item.value<0)return false;
     clock=Math.max(clock,Date.now());
     const crit=rand()<clamp(finite(opts.critChance,.035),0,1);
     let duration=opts.duration;
@@ -495,13 +498,24 @@ dialog::backdrop{background:#031014c7}
     if(typeof duration==='number'&&duration<=60)duration*=1000;
     duration=clamp(finite(duration,range(15000,30000)),15000,30000);
     const mult=crit?range(finite(opts.critLow,3.5),finite(opts.critHigh,5)):range(finite(opts.low,1.3),finite(opts.high,2.8));
-    const record={pearl:item,item,kind:opts.kind||'pearl',due:clock+Math.floor(duration),mult,crit,saleBonus:bonus().price};
+    const record={pearl:item,item,kind:opts.kind||'pearl',due:clock+Math.floor(duration),mult,crit,saleBonus:opts.kind==='jewelry'?0:bonus().price};
     s.auction.push(record);return record;
   }
   E.queueAuction=queueAuction;
+  E.pearlRetail=p=>cash(p.value*(1+bonus().price));
+  E.standardPearlSale=()=>{
+    const pearls=s.box.filter(p=>!p.special);
+    return {count:pearls.length,coins:cash(pearls.reduce((sum,p)=>sum+E.pearlRetail(p),0))};
+  };
+  E.sellStandardPearls=()=>{
+    const {count,coins}=E.standardPearlSale();if(!count)return false;
+    s.box=s.box.filter(p=>p.special);
+    const paid=credit(coins);touch();save();emit({type:'settle',coins:paid,source:'retail'});
+    return true;
+  };
   E.sellPearl=id=>{
     const idx=s.box.findIndex(p=>String(p.id)===String(id));if(idx<0)return false;
-    const [p]=s.box.splice(idx,1);const coins=credit(cash(p.value*(1+bonus().price)));
+    const [p]=s.box.splice(idx,1);const coins=credit(E.pearlRetail(p));
     touch();save();emit({type:'settle',coins,source:'retail'});return true;
   };
   E.sellSurplus=()=>{
@@ -558,7 +572,7 @@ dialog::backdrop{background:#031014c7}
       if(backup)s.wildBackup=false;
       if(rand()>=Math.min(1,FARM_RATES[grade-1]+.02*level('nucleus')+extraRate+(perfect?.055:0))){empty++;continue;}
       let yieldCount=1; if(rand()<(grade===3?.12:0)+level('nucleus')*.009)yieldCount=2+Math.floor(rand()*3);
-      for(let j=0;j<yieldCount;j++)pearls.push(makePearl(i,grade,perfect));
+      for(let j=0;j<yieldCount;j++)pearls.push({...makePearl(i,grade,perfect),shellCost:backup?0:gradePrice(i,grade)/yieldCount});
     }
     if(level('basket')){s.basketProgress=Math.min(8,s.basketProgress+count);if(s.basketProgress>=8&&!basketAward('manual'))s.basketProgress=7;}
     return collect(i,pearls,empty,perfect,{count});
@@ -632,7 +646,12 @@ dialog::backdrop{background:#031014c7}
   const compareId = (a,b) => String(a.id).localeCompare(String(b.id),'en',{numeric:true});
   const highest = (a,b) => b.value-a.value || compareId(a,b);
   const lowest = (a,b) => a.value-b.value || compareId(a,b);
-  const sum = pearls => pearls.reduce((s,p)=>s+p.value,0);
+  const nakedPrice = pearls => roundCoin(pearls.reduce((s,p)=>s+E.pearlRetail(p),0));
+  // Legacy pearls did not record their purchase grade. Use current wild replacement cost
+  // for the jewelry safety floor, without rewriting stored raw pearl values.
+  const sourceCost = pearls => pearls.reduce((s,p)=>s+(Number.isFinite(p.shellCost)&&p.shellCost>=0?p.shellCost:E.origins[p.origin].cost),0);
+  const JEWELRY_AUCTION=Object.freeze({low:1.5,high:3.5,critLow:5,critHigh:5});
+  E.jewelryAuctionRange=value=>[roundCoin(value*JEWELRY_AUCTION.low),roundCoin(value*JEWELRY_AUCTION.high)];
   const valid = p => p && (typeof p.id==='number'||typeof p.id==='string') && Number.isFinite(p.value) && p.value>0 &&
     Number.isFinite(p.round) && Number.isFinite(p.size) && Number.isInteger(p.origin) && p.origin>=0 && p.origin<4 &&
     Number.isInteger(p.color) && p.color>=0 && p.color<9;
@@ -653,28 +672,28 @@ dialog::backdrop{background:#031014c7}
     E.s.box = E.s.box.filter(p=>!ids.has(p.id));
   };
   const orderTemplates = [
-    {id:'starter',stage:0,name:'杂货铺·淡水散珠',label:'诸暨淡水珠',count:[3,5],mult:1.6,test:p=>p.origin===0},
+    {id:'starter',stage:0,name:'杂货铺·淡水散珠',label:'诸暨淡水珠',count:[3,5],mult:1.8,test:p=>p.origin===0},
     {id:'baroque',stage:0,name:'艺术家·巴洛克拼贴',label:'巴洛克珠 · 圆度低于 60%',count:[10,20],mult:2,test:p=>p.round<.60},
-    {id:'blush',stage:0,name:'花店·粉霞陈列',label:'淡粉、樱花粉或乳白',count:[3,5],mult:1.65,test:p=>[0,1,3].includes(p.color)},
+    {id:'blush',stage:0,name:'花店·粉霞陈列',label:'淡粉、樱花粉或乳白',count:[3,5],mult:1.9,test:p=>[0,1,3].includes(p.color)},
     {id:'champagne',stage:0,name:'咖啡屋·香槟花边',label:'香槟或淡粉',count:[3,6],mult:1.8,test:p=>[1,2].includes(p.color)},
     {id:'nearround',stage:1,name:'礼服师·白粉近圆',label:'7 mm+ · 圆度 70%+ · 白色或粉色',count:[4,4],mult:2.25,test:p=>p.size>=7&&p.round>=.70&&[0,1,3].includes(p.color)},
-    {id:'silver',stage:1,name:'影楼·月光之约',label:'7 mm+ · 宇和岛或银蓝珠',count:[4,6],mult:1.75,test:p=>p.size>=7&&(p.origin===1||p.color===4)},
-    {id:'gold',stage:2,name:'藏家·南洋金日',label:'11 mm+ · 圆度 85%+ · 浓金',count:[1,1],mult:2.6,test:p=>p.size>=11&&p.round>=.85&&p.color===5},
+    {id:'silver',stage:1,name:'影楼·月光之约',label:'7 mm+ · 宇和岛或银蓝珠',count:[4,6],mult:2.15,test:p=>p.size>=7&&(p.origin===1||p.color===4)},
+    {id:'gold',stage:2,name:'藏家·南洋金日',label:'11 mm+ · 圆度 85%+ · 浓金',count:[1,1],mult:2.8,test:p=>p.size>=11&&p.round>=.85&&p.color===5},
     {id:'south',stage:2,name:'珠宝行·南洋大珠',label:'10 mm+ · 澳洲南洋',count:[3,5],mult:1.9,test:p=>p.size>=10&&p.origin===2},
     {id:'tahiti',stage:3,name:'设计师·夜色幻彩',label:'8 mm+ · 孔雀绿、茄紫或极光晕彩',count:[3,5],mult:2.4,test:p=>p.size>=8&&p.color>=6}
   ];
   const templateById = Object.fromEntries(orderTemplates.map(t=>[t.id,t]));
   const tiers = [
-    {name:'学徒串珠台',price:275,bookNeed:4,material:'诸暨淡水 · 普通色 · ≤10 mm'},
+    {name:'学徒串珠台',price:90,bookNeed:4,material:'诸暨淡水 · 普通色 · ≤10 mm'},
     {name:'银饰精工坊',price:950,bookNeed:9,material:'淡水及宇和岛 · 至银蓝 · ≤13 mm'},
     {name:'18K 金珠宝工坊',price:7900,bookNeed:14,material:'加入澳洲南洋及浓金 · ≤16 mm'},
     {name:'皇家高定殿堂',price:40000,bookNeed:20,material:'所有产地和珍珠 · 包括大溪地稀有色及 16 mm+'}
   ].map((t,i)=>({...t,level:i+1}));
   const recipes = [
-    {id:'pendant',name:'单珠吊坠',level:1,size:1,fee:6,maxMult:1.6,requirements:[{label:'普通色诸暨淡水珠，≤10 mm',count:1}]},
-    {id:'earrings',name:'对称耳钉',level:2,size:2,fee:44,maxMult:2.5,requirements:[{label:'同色、尺寸相差 ≤1.5 mm',count:2}]},
-    {id:'bracelet',name:'典雅手链',level:3,size:5,fee:220,maxMult:3.5,requirements:[{label:'同色或全正圆可获套装加成',count:5}]},
-    {id:'crown',name:'高定皇冠',level:4,size:9,fee:1100,maxMult:5.5,requirements:[{label:'主石：大溪地稀有色或 16 mm+',count:1},{label:'配珠',count:8}]}
+    {id:'pendant',name:'单珠吊坠',level:1,size:1,feeRate:.10,maxMult:2.2,requirements:[{label:'普通色诸暨淡水珠，≤10 mm',count:1}]},
+    {id:'earrings',name:'对称耳钉',level:2,size:2,feeRate:.11,maxMult:3.2,requirements:[{label:'同色、尺寸相差 ≤1.5 mm',count:2}]},
+    {id:'bracelet',name:'典雅手链',level:3,size:5,feeRate:.12,maxMult:4.2,requirements:[{label:'同色或全正圆可获套装加成',count:5}]},
+    {id:'crown',name:'高定皇冠',level:4,size:9,feeRate:.13,maxMult:6.5,requirements:[{label:'主石：大溪地稀有色或 16 mm+',count:1},{label:'配珠',count:8}]}
   ];
   const recipeById = Object.fromEntries(recipes.map(r=>[r.id,r]));
   const eligible = (p,l) => l===4 || (l===1?p.origin===0&&p.color<=2&&p.size<=10
@@ -691,6 +710,15 @@ dialog::backdrop{background:#031014c7}
           o.count<templateById[o.key].count[0]||o.count>templateById[o.key].count[1])) {
       s.orders=[];
       for(const key of ['starter','baroque','blush']) s.orders.push(makeOrder(templateById[key]));
+    }
+    // Reprice only unsold older crafts, never historical mail or locked-in auctions.
+    for(const item of s.jewelry){
+      if(!item||item.economy===1||!recipeById[item.recipeId]||!Array.isArray(item.materials))continue;
+      const r=recipeById[item.recipeId];
+      if(item.materials.length!==r.size||!item.materials.every(valid))continue;
+      const q=quote(r,item.materials), oldFee=Number.isFinite(item.fee)&&item.fee>0?item.fee:0;
+      item.value=roundCoin(Math.max(item.value||0,q.value,Math.max(q.raw,q.replacement)+oldFee+.01));
+      item.bonusLabel=q.bonusLabel;item.jackpot=q.jackpot;item.economy=1;
     }
     return s;
   }
@@ -717,7 +745,7 @@ dialog::backdrop{background:#031014c7}
     const pearls=pool.filter(t.test).sort(lowest).slice(0,order.count);
     const missing=order.count-pearls.length;
     return {ok:missing===0,pearlIds:pearls.map(p=>p.id),pearls,
-      missing:missing?[t.label+'：还差 '+missing+' 颗']:[],value:roundCoin(sum(pearls)*t.mult),multiplier:t.mult};
+      missing:missing?[t.label+'：还差 '+missing+' 颗']:[],value:roundCoin(nakedPrice(pearls)*t.mult),multiplier:t.mult};
   }
   E.getOrders = () => {
     const s=initialize(), pool=vault();
@@ -780,11 +808,15 @@ dialog::backdrop{background:#031014c7}
     const allRound=pearls.length>0&&pearls.every(p=>p.round>=.85);
     const synergy=r.id==='bracelet'&&(same||allRound);
     const center=r.id==='crown'?pearls.filter(centerStone).sort(highest)[0]:null;
-    const mult=r.id==='bracelet'&&!synergy?2.25:r.maxMult;
-    const bonusLabel=r.id==='crown'?'稀有主石 ×5.5':r.id==='bracelet'?(synergy?(allRound?'全正圆 ×3.5':'同色成套 ×3.5'):'混色组合 ×2.25'):r.id==='earrings'?'同色对称 ×2.5':'单珠镶嵌 ×1.6';
-    const raw=sum(pearls), fee=roundCoin(r.fee+raw*.15);
-    return {ok:true,pearls,pearlIds:pearls.map(p=>p.id),missing:[],value:roundCoin(raw*mult),fee,multiplier:mult,
-      bonusLabel,jackpot:!!(center&&(center.color>=6)&&center.round>.95)||r.id==='bracelet'&&pearls.every(p=>p.round>.95),centerId:center?.id};
+    const mult=r.id==='bracelet'&&!synergy?3.6:r.maxMult;
+    const bonusLabel=(r.id==='crown'?'主石镶嵌':r.id==='bracelet'?(synergy?(allRound?'全正圆':'同色成套'):'混色组合'):r.id==='earrings'?'同色对称':'单珠镶嵌')+' ×'+mult;
+    const raw=nakedPrice(pearls), replacement=sourceCost(pearls);
+    // Floor protects low-grade combinations even against allocated shell cost.
+    const value=roundCoin(Math.max(raw*mult,replacement*1.25));
+    const fee=Math.floor(value*r.feeRate*100+1e-8)/100;
+    return {ok:true,pearls,pearlIds:pearls.map(p=>p.id),missing:[],raw,replacement,value,fee,
+      profit:roundCoin(value-raw-fee),auctionRange:E.jewelryAuctionRange(value),multiplier:mult,
+      bonusLabel,jackpot:!!(center&&center.color>=6&&center.round>.95)||r.id==='bracelet'&&pearls.every(p=>p.round>.95),centerId:center?.id};
   }
   function pairCandidates(pool) {
     const candidates=[];
@@ -805,25 +837,45 @@ dialog::backdrop{background:#031014c7}
     const sorted=pool.slice().sort(highest), n=r.size;
     if(sorted.length<n) return null;
     let candidates=[];
-    if(r.id==='earrings') candidates=pairCandidates(pool);
+    if(r.id==='pendant') candidates=sorted.map(p=>[p]);
+    else if(r.id==='earrings') candidates=pairCandidates(pool);
     else if(r.id==='crown'){
-      const center=sorted.find(centerStone);
-      if(center) candidates=[[center,...sorted.filter(p=>p.id!==center.id).slice(0,n-1)]];
+      const centers=sorted.filter(centerStone);
+      if(centers.length){
+        const cheapest=pool.slice().sort(lowest);
+        candidates=[[centers[0],...sorted.filter(p=>p.id!==centers[0].id).slice(0,n-1)],
+          ...centers.map(p=>[p,...cheapest.filter(q=>q.id!==p.id).slice(0,n-1)])];
+      }
     } else {
-      candidates=[sorted.slice(0,n)];
+      candidates=[sorted.slice(0,n),pool.slice().sort(lowest).slice(0,n)];
       if(r.id==='bracelet'){
         for(let color=0;color<9;color++) candidates.push(sorted.filter(p=>p.color===color).slice(0,n));
         candidates.push(sorted.filter(p=>p.round>=.85).slice(0,n));
       }
     }
     const scores=candidates.filter(p=>p.length===n).map(p=>quote(r,p));
-    scores.sort((a,b)=>(b.value-b.fee)-(a.value-a.fee)||
+    const affordable=scores.filter(q=>q.fee<=E.s.money);
+    if(r.id==='earrings'&&scores.some(q=>q.fee>E.s.money)){
+      // Price caps can make the richest compatible partner unaffordable.
+      // Check alternate partners only in that case, ranking by actual net gain.
+      let candidate=null;
+      const bestKnown=affordable.reduce((value,q)=>Math.max(value,q.profit),-Infinity);
+      for(let i=0;i<pool.length;i++)for(let j=0;j<i;j++){
+        const a=pool[i],b=pool[j];
+        if(a.color!==b.color||Math.abs(a.size-b.size)>1.500001)continue;
+        const q=quote(r,[a,b]);
+        if(q.fee<=E.s.money&&q.profit>bestKnown&&(!candidate||q.profit>candidate.profit))candidate=q;
+      }
+      if(candidate)affordable.push(candidate);
+    }
+    const ranked=affordable.length?affordable:scores;
+    ranked.sort((a,b)=>b.profit-a.profit||
       a.pearlIds.map(String).sort().join('|').localeCompare(b.pearlIds.map(String).sort().join('|'),'en',{numeric:true}));
-    return scores[0]||null;
+    return ranked[0]||null;
   }
   function craftMatch(id,selection){
     const s=initialize(), r=recipeById[id];
-    const nope = error => ({ok:false,error,pearls:[],pearlIds:[],missing:[error],fee:r?.fee||0,value:0});
+    const nope = error => ({ok:false,error,pearls:[],pearlIds:[],missing:[error],fee:0,value:0});
     if(!r) return nope('未知配方');
     if(s.workshop.level<r.level) return nope('工坊等级不足，需解锁 '+tiers[r.level-1].name);
     const inventory=vault(), applicable=inventory.filter(p=>eligible(p,s.workshop.level));
@@ -846,7 +898,7 @@ dialog::backdrop{background:#031014c7}
     const s=initialize(), r=recipeById[id], m=craftMatch(id,selection);
     if(!m.ok) return fail(m.error);
     if(!E.debit(m.fee)) return fail('金币不足，无法支付镶嵌费');
-    const item={id:'j-'+E.nextId(),name:r.name,recipeId:id,value:m.value,fee:m.fee,
+    const item={id:'j-'+E.nextId(),name:r.name,recipeId:id,value:m.value,fee:m.fee,economy:1,
       bonusLabel:m.bonusLabel,jackpot:m.jackpot,centerId:m.centerId,materials:m.pearls.map(p=>({...p}))};
     consume(m.pearls);
     s.jewelry.push(item);
@@ -865,10 +917,9 @@ dialog::backdrop{background:#031014c7}
   E.auctionJewelry = id=>{
     const s=initialize(), i=s.jewelry.findIndex(p=>p.id===id);
     if(i<0) return fail('珠宝不在库存中');
-    if(!E.auctionUnlocked()) return fail(E.auctionRequirement);
+    if(!E.jewelryAuctionUnlocked()) return fail(E.jewelryAuctionRequirement);
     const item=s.jewelry[i];
-    const auction=E.queueAuction(item,{kind:'jewelry',low:1.5,high:3.6,critLow:5,critHigh:5,
-      critChance:item.jackpot?.04:0});
+    const auction=E.queueAuction(item,{kind:'jewelry',...JEWELRY_AUCTION,critChance:item.jackpot?.04:0});
     if(!auction) return fail('拍卖队列暂不可用');
     s.jewelry.splice(i,1);
     action('jewelry-auction',{item});
@@ -1312,7 +1363,7 @@ function remaining(due) {
 function renderAuction() {
   const s = E.s;
   const open=E.auctionUnlocked();
-  $("auction-access").textContent=" · "+(open?"拍卖行已开放。":"🔒 "+E.auctionRequirement+"。旧寄拍照常结算。");
+  $("auction-access").textContent=" · "+(open?"裸珠与首饰均可寄拍，免手续费。":(E.jewelryAuctionUnlocked()?"首饰寄拍已开放，免手续费；":"")+"裸珠寄拍在解锁澳洲南洋后开放。旧寄拍照常结算。");
   const specials = pearlBox().filter(p=>p.special);
   const waiting = specials.slice(-maxList).reverse();
   $("waiting-list").replaceChildren(...(waiting.length ? waiting.map(p => pearlRow(p, button("送去拍卖", "send", p.id, !open, "quiet"))) : [empty("暂无待寄售珍珠。")]));
@@ -1396,14 +1447,15 @@ function renderBox() {
   filters.append(empty(mode==="smart" ? "保留圆度≥65%、直径≥8 mm、进阶色或珍品；其他珠子直接出售。" : mode==="strict" ? "保留圆度≥78%、直径≥9 mm、进阶色或珍品。" : "优先保留全部；超过容量的珍珠按基本售价结算。"));
   chips([["all","查看全部"],["special","只看珍品"],["baroque","只看异形"]],filters,boxView,"box-view");
   const sell=button("卖出多余异形珠","sell-surplus",undefined,!box.some(p=>p.round<.65&&!p.special),"quiet");
-  filters.append(sell);
+  const liquidation=E.standardPearlSale();
+  filters.append(sell,button("普通珠变现 "+liquidation.count+" 颗 · "+money(liquidation.coins)+"（留珍品）","sell-standard-pearls",undefined,!liquidation.count,"quiet"));
   const matching=box.filter(p=>boxView==="all" || (boxView==="special"?p.special:p.round<.65));
   const list=$("pearl-box"), y=list.scrollTop;
   list.replaceChildren(...(matching.length?matching.slice(-60).reverse().map(p=>{
     const actions=node("div",undefined,"actions");
     actions.append(button("出售","sell-pearl",p.id,false,"quiet"));
     if(p.special&&E.auctionUnlocked()) actions.append(button("寄拍","send",p.id,false,"secondary"));
-    return pearlRow(p,actions,description(p)+" · "+money(p.value));
+    return pearlRow(p,actions,description(p)+" · 可售 "+money(E.pearlRetail(p)));
   }):[empty("没有符合筛选的珠子。")]));
   list.scrollTop=y;
   if (matching.length>60) list.append(empty("显示最新 60 颗；收购单和首饰匹配会使用整个珍珠盒。"));
@@ -1441,11 +1493,16 @@ function renderWorkshop() {
     const card=node("div",undefined,"minicard");
     const active=recipe.unlocked===true;
     const match=active?E.matchJewelry?.(recipe.id):null;
-    const fee=match?.ok ? match.fee : recipe.fee;
-    card.append(row(recipe.name || workshopDefault[recipe.level-1]?.[1],active?(match?.ok?"制作费 ":"制作基础费 ")+money(fee):"需要工坊 Lv."+recipe.level,node("span",active?"可查看":"工坊锁定",active?"tag ok":"tag lock")),requirements(recipe.requirements));
+    const fee=match?.ok ? match.fee : 0;
+    card.append(row(recipe.name || workshopDefault[recipe.level-1]?.[1],active?(match?.ok?"制作费 "+money(fee):"制作费 ≤ 成品价 "+fmt(recipe.feeRate*100)+"%"):"需要工坊 Lv."+recipe.level,node("span",active?"可查看":"工坊锁定",active?"tag ok":"tag lock")),requirements(recipe.requirements));
     if(active) {
       const ready=match?.ok && E.s.money>=fee;
       card.append(node("p",match?.ok ? (E.s.money>=fee?"材料已齐，可按最优配珠制作。":"材料已齐，制作费不足。"):(match?.missing || []).join("；") || match?.error || "材料不足",ready?"match-good":"match-warn"));
+      if(match?.ok){
+        const [a,b]=match.auctionRange, show=E.jewelryAuctionUnlocked();
+        card.append(node("p","裸珠直卖 "+money(match.raw)+" + 制作费 "+money(fee)+" → 成品直卖 "+money(match.value)+"（多赚 +"+money(match.profit)+"）","match-good"),
+          node("p","拍卖预计 "+money(a)+"–"+money(b)+(match.jackpot?" · 藏家最高 "+money(match.value*5):"")+" · 0 手续费"+(show?"":" · 寄拍未解锁"),"muted"));
+      }
       const acts=node("div",undefined,"actions");
       acts.append(button(previewRecipe===recipe.id?"收起预览":"预览配珠","recipe-preview",recipe.id,false,"quiet"),button("一键最佳配珠制作","recipe-craft",recipe.id,!ready,"primary"));
       card.append(acts);
@@ -1459,9 +1516,9 @@ function renderWorkshop() {
     }
     return card;
   }));
-  const stock=workshop.jewelry || [], auctionOpen=E.auctionUnlocked();
+  const stock=workshop.jewelry || [], auctionOpen=E.jewelryAuctionUnlocked();
   $("market-access").textContent=workshop.level===0?"解锁学徒工坊，做出第一件首饰就能在这里卖。":
-    "集市按成品估价 ×1.0 立即结账。"+(auctionOpen?"拍卖按成品估价 ×1.5–3.6，稀有套装有机会达 ×5。":"🔒 "+E.auctionRequirement+"。");
+    "集市按成品估价 ×1.0 立即结账。"+(auctionOpen?"首饰拍卖 ×1.5–3.5，极品羁绊有机会达 ×5。":"🔒 "+E.jewelryAuctionRequirement+"。")+" 集市与拍卖均免手续费。";
   $("workshop-tray").replaceChildren(...(stock.length?stock.map(item=>{
     const card=node("div",undefined,"minicard");
     card.append(jewelCanvas(item),row(item.name || "工坊首饰",item.bonusLabel,node("strong",money(item.value),"price")));
@@ -1647,6 +1704,7 @@ document.addEventListener("click", event => {
     case "pearl-filter": success = E.setFilter(key); break;
     case "sell-pearl": success = E.sellPearl(key); break;
     case "sell-surplus": success = E.sellSurplus(); break;
+    case "sell-standard-pearls": success = E.sellStandardPearls(); break;
     case "orders-refresh": success = business(E.refreshOrders(), "收购单已更新。"); break;
     case "order-deliver": success = business(E.deliverOrder(key), "已交付收购单，款项已到账。"); break;
     case "workshop-unlock": success = business(E.unlockWorkshop(Number(key)), "工坊等级已提升。"); break;
