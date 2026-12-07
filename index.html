@@ -88,17 +88,29 @@ dialog::backdrop{background:#031014c7}
 @media(max-width:760px){.wrap{width:calc(100% - 24px)}.play-grid,.page-grid{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap;gap:10px;padding-top:12px}.brand h1{font-size:1.35rem}.mark{width:36px;height:36px}.header-actions{margin-left:auto}.header-actions button{padding-inline:9px}.ledger{order:3;width:100%}.ledger div{flex:1}.scene{min-height:206px}.console nav{padding-top:8px}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.collection{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:450px){.wrap{width:calc(100% - 18px)}.side{grid-template-columns:minmax(0,1fr)}.stage-head{padding:12px;gap:6px}.stage-head h2{font-size:1.26rem}.stage-head p{font-size:.76rem}.qte-area{padding:10px;gap:6px 8px}.qte-open{min-width:88px;padding-inline:7px}.qte-title small{font-size:.64rem}nav{gap:5px;padding:8px 0 11px}nav button{gap:3px;padding-inline:3px;font-size:.79rem}.console nav button{font-size:.72rem}.collection{gap:5px}.supplies{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.pond-report{margin:0 16px 12px;padding:12px;background:#102e34;border:1px solid #59c6af;border-radius:12px}
+.pond-report-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pond-report h3{margin:0;color:#9df5da}
+.pond-report p{margin:6px 0;font-size:.88rem}
+.pond-report-lines{margin:6px 0}
+.pond-report-lines b{color:#f6ddaa}
+#pond-filter-note{margin:8px 0}
 </style>
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.1.1</p><h1>开蚌大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.1.2</p><h1>开蚌大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
 <main class="play-grid">
 <section class="stage" aria-label="开蚌工作台">
  <div class="stage-head"><div><p class="eyebrow">The Shucking Table</p><h2>开蚌工作台</h2><p id="origin-current">选择产地，看看这一刀能开出什么。</p></div><span id="mode" class="chip">手动 · 1 只</span></div>
+ <section id="pond-report" class="pond-report" aria-labelledby="pond-report-title" hidden>
+  <div class="pond-report-head"><h3 id="pond-report-title">清塘战利品</h3><button class="quiet" type="button" data-action="pond-dismiss" aria-label="关闭清塘战报">关闭</button></div>
+  <div class="pond-report-lines" role="status" aria-live="polite" aria-atomic="true"><p id="pond-report-total"></p><p id="pond-report-kept"></p><p id="pond-report-sold"></p><p id="pond-report-value"></p></div>
+  <button class="secondary" type="button" data-action="pond-box">查看珠盒 / 交付订单</button>
+ </section>
  <div class="scene"><canvas id="workbench" aria-label="开蚌工作台画面"></canvas></div><div class="quick-bar" id="basket-hud" hidden><span id="basket-status"></span></div>
  <div id="qte-area" class="qte-area">
   <div class="qte-title"><span id="qte-title">开壳时机</span><small id="qte-label">先开壳，再把握时机</small></div>
@@ -126,7 +138,7 @@ dialog::backdrop{background:#031014c7}
  <section id="page-farm" role="tabpanel" aria-labelledby="tab-farm">
   <div class="page-grid">
    <article class="card body-pad"><p class="eyebrow">Pearling Waters</p><h2>产地与包塘</h2><div id="origins"></div></article>
-   <article class="card body-pad"><p class="eyebrow">Your Hatchery</p><h3>池塘管理</h3><div id="farm-summary"></div><div class="actions"><button class="secondary" data-action="pond-license">办包塘许可证</button><button class="primary" data-action="pond-buy">承包当前产地</button><button data-action="pond-open">一键清塘</button></div><div class="actions"><button class="secondary" data-action="farm-up">升级养殖场</button></div><div id="farm-progress"></div></article>
+   <article class="card body-pad"><p class="eyebrow">Your Hatchery</p><h3>池塘管理</h3><div id="farm-summary"></div><div class="actions"><button class="secondary" data-action="pond-license">办包塘许可证</button><button class="primary" data-action="pond-buy">承包当前产地</button><button data-action="pond-open" aria-describedby="pond-filter-note">一键清塘</button></div><p id="pond-filter-note" class="empty"></p><div class="actions"><button class="secondary" data-action="farm-up">升级养殖场</button></div><div id="farm-progress"></div></article>
   </div>
  </section>
  <section id="page-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
@@ -214,6 +226,7 @@ dialog::backdrop{background:#031014c7}
   const finite=(n,fallback=0)=>typeof n==='number'&&Number.isFinite(n)?n:fallback;
   const cash=x=>Math.round(clamp(finite(x),0,MAX_MONEY)*100)/100;
   const int=(n,a,b)=>Math.floor(clamp(finite(n),a,b));
+  const pondFee=(i,grade)=>Math.ceil(origins[i].pond*[1,1.65,2.28][grade-1]);
   const epoch=v=>Number.isFinite(v)&&v>=1e12?v:Date.now();
   const freshBook=()=>({colors:{},origins:{},sizes:{},rounds:{},crafts:{}});
   const freshStats=()=>({opened:0,manual:0,pearls:0,best:null,maxSize:0,maxRound:0,colors:Array(9).fill(0),earned:0,ponds:0,soldAtAuction:0});
@@ -264,7 +277,11 @@ dialog::backdrop{background:#031014c7}
     s.auction=Array.isArray(saved.auction)?saved.auction.filter(q=>q&&Number.isFinite(q.due)&&Number.isFinite(q.mult)&&(activePearl(q.pearl)||q.kind==='jewelry'&&Number.isFinite((q.item||q.pearl)?.value))):[];
     s.mail=Array.isArray(saved.mail)?saved.mail.filter(q=>q&&Number.isFinite(q.price)&&q.pearl).slice(0,120):[];
     s.settles=Array.isArray(saved.settles)?saved.settles.filter(r=>r&&Number.isFinite(r.due)&&Number.isFinite(r.coins)&&r.coins>=0):[];
-    s.ponds=origins.map((_,i)=>saved.ponds?.[i]&&{grade:int(saved.ponds[i].grade,1,3),legacy:old||!!saved.ponds[i].legacy});
+    s.ponds=origins.map((_,i)=>{
+      const pond=saved.ponds?.[i];if(!pond)return null;
+      const grade=int(pond.grade,1,3),feeKnown=Number.isFinite(pond.fee)&&pond.fee>0&&pond.fee<=MAX_MONEY;
+      return {grade,legacy:old||!!pond.legacy,fee:feeKnown?cash(pond.fee):pondFee(i,grade),estimatedFee:!feeKnown||!!pond.estimatedFee};
+    });
     s.pondLicense=s.pondLicense===true;
     s.basketStock=origins.map((_,i)=>Math.min(s.stock[i],int(saved.basketStock?.[i],0,BASKET_CAP)));
     s.basketDue=old?0:Math.max(0,finite(s.basketDue));
@@ -355,7 +372,7 @@ dialog::backdrop{background:#031014c7}
   const gradePrice=(i,grade)=>Math.ceil(origins[i].cost*[1,1.46,1.98][grade-1]);
   E.price=(i=s.origin)=>validOrigin(i)?gradePrice(i,s.farm[i]):Infinity;
   E.shellPrice=(i=s.origin)=>validOrigin(i)?cash(origins[i].shell*(1+.10*level('recycle'))):0;
-  E.pondPrice=(i=s.origin)=>validOrigin(i)?Math.ceil(origins[i].pond*[1,1.65,2.28][s.farm[i]-1]):Infinity;
+  E.pondPrice=(i=s.origin)=>validOrigin(i)?pondFee(i,s.farm[i]):Infinity;
   E.pondRange=(i=s.origin)=>{
     if(!validOrigin(i))return [0,0];
     const grade=s.ponds[i]?.grade||s.farm[i], bump=(grade-1)*7;return [origins[i].min+bump,origins[i].max+2*bump];
@@ -461,8 +478,9 @@ dialog::backdrop{background:#031014c7}
   };
   E.pondUnlocked=()=>s.pondLicense||!!s.ponds[s.origin];
   E.pondBuy=()=>{
-    if(!s.pondLicense||s.ponds[s.origin]||!debit(E.pondPrice()))return false;
-    s.ponds[s.origin]={grade:s.farm[s.origin]};return action('pond-buy');
+    const i=s.origin,fee=E.pondPrice(i);
+    if(!s.pondLicense||s.ponds[i]||!debit(fee))return false;
+    s.ponds[i]={grade:s.farm[i],fee};return action('pond-buy');
   };
   E.setFilter=v=>{if(!allowedFilter(v))return false;s.filter=v;return action('filter',{activity:false});};
   function keep(p){
@@ -546,17 +564,27 @@ dialog::backdrop{background:#031014c7}
   function collect(i,pearls,empty,perfect,extra={}){
     touch();
     let sale=extra.pond?0:empty*E.shellPrice(i),kept=0,sold=0,overflow=0;
+    let harvestValue=0;
     for(const p of pearls){
       logPearl(s.book,p);s.stats.pearls++;s.stats.colors[p.color]++;
       if(!s.stats.best||p.value>s.stats.best.value)s.stats.best=p;
       s.stats.maxSize=Math.max(s.stats.maxSize,p.size);s.stats.maxRound=Math.max(s.stats.maxRound,p.round);
-      if(p.special&&s.autoAuction&&queueAuction(p)){}
-      else if(keep(p)&&s.box.length<BOX_LIMIT){s.box.push(p);kept++;}
-      else {sale+=p.value;sold++;if(keep(p))overflow++;}
+      const retained=keep(p);
+      // A pond harvest follows only the filter: neither single-shell storage
+      // limits nor automatic consignment can intercept its selected pearls.
+      if(!extra.pond&&p.special&&s.autoAuction&&queueAuction(p))continue;
+      if(retained&&(extra.pond||s.box.length<BOX_LIMIT)){
+        s.box.push(p);kept++;
+      }else{if(!extra.pond)sale+=p.value;sold++;if(retained)overflow++;}
     }
-    const coins=cash(sale*(1+bonus().price));
-    if(coins>0)s.settles.push({due:clock+SELL_WAIT,coins});
-    const event={type:'open',pearls,empty,coins,perfect:!!perfect,origin:i,kept,sold,overflow,...extra};
+    if(extra.pond){
+      for(const p of pearls){const value=E.pearlRetail(p);harvestValue+=value;if(!keep(p))sale+=value;}
+    }
+    const coins=cash(extra.pond?sale:sale*(1+bonus().price));
+    const paid=extra.pond?credit(coins):0;
+    if(!extra.pond&&coins>0)s.settles.push({due:clock+SELL_WAIT,coins});
+    const event={type:'open',pearls,empty,coins:extra.pond?paid:coins,perfect:!!perfect,origin:i,kept,sold,overflow,...extra};
+    if(extra.pond)event.harvestValue=cash(harvestValue);
     save();emit(event);return event;
   }
   E.open=(n=1,perfect=false)=>{
@@ -583,7 +611,7 @@ dialog::backdrop{background:#031014c7}
     s.ponds[i]=null;s.stats.ponds++;
     const water=rand(), [poorL,poorH,normalL,normalH]=pondWater[i];
     const grade=water<.33?range(poorL,poorH):water<.79?range(normalL,normalH):range(1.05,1.34);
-    return collect(i,Array.from({length:qty},()=>makePearl(i,pond.grade,false,grade)),0,false,{pond:true,count:qty});
+    return collect(i,Array.from({length:qty},()=>makePearl(i,pond.grade,false,grade)),0,false,{pond:true,count:qty,fee:pond.fee,estimatedFee:!!pond.estimatedFee});
   };
   E.reset=()=>{
     s=fresh();clock=Date.now();lastFlush=clock;checkpointAt=clock+60000;
@@ -1330,6 +1358,7 @@ function renderFarm() {
   if (farmGate?.text) $("farm-summary").append(empty(farmGate.text));
   action("pond-buy").disabled = !funded || hasPond || s.money < E.pondPrice();
   action("pond-open").disabled = !hasPond;
+  $("pond-filter-note").textContent = "清塘按当前滤网分流（"+({smart:"智能保留",strict:"只留优品",all:"全部保留"}[s.filter])+"）：留珠立即入盒，不受容量或自动寄售影响；其余立即变现。";
   if (!pond) { $("farm-progress").replaceChildren(empty("当前产地还没有承包中的养殖塘。")); return; }
   $("farm-progress").replaceChildren(row(funded?"已承包池塘":"旧版已预付池塘", funded?"已按承包时的养殖等级锁定本批，可立即一键清塘。":"原已预付的池塘照常清塘；新包塘再办许可证。", node("b", "可以清塘", "tag ok")));
 }
@@ -1441,10 +1470,11 @@ function requirements(list) {
 function renderBox() {
   const box=pearlBox(), filters=$("box-filters"), limit=E.s.boxLimit;
   const mode=E.s.filter || "smart";
-  $("box-summary").replaceChildren(node("span","库存 / 容量"),node("b",fmt(box.length)+" / "+fmt(limit || 360)));
+  $("box-summary").replaceChildren(node("span","珠盒库存"),node("b",fmt(box.length)+" 颗"));
   filters.replaceChildren();
   chips([["smart","智能保留"],["strict","只留优品"],["all","全部保留"]],filters,mode,"pearl-filter");
-  filters.append(empty(mode==="smart" ? "保留圆度≥65%、直径≥8 mm、进阶色或珍品；其他珠子直接出售。" : mode==="strict" ? "保留圆度≥78%、直径≥9 mm、进阶色或珍品。" : "优先保留全部；超过容量的珍珠按基本售价结算。"));
+  filters.append(empty(mode==="smart" ? "保留圆度≥65%、直径≥8 mm、进阶色或珍品；其他珠子直接出售。" : mode==="strict" ? "保留圆度≥78%、直径≥9 mm、进阶色或珍品。" : "清塘珍珠全部留库。"));
+  filters.append(empty("手动开蚌仍有 "+fmt(limit || 360)+" 颗容量限制；清塘不受此限制，也不会自动寄售。"));
   chips([["all","查看全部"],["special","只看珍品"],["baroque","只看异形"]],filters,boxView,"box-view");
   const sell=button("卖出多余异形珠","sell-surplus",undefined,!box.some(p=>p.round<.65&&!p.special),"quiet");
   const liquidation=E.standardPearlSale();
@@ -1697,6 +1727,8 @@ document.addEventListener("click", event => {
     case "pond-license": success = E.buyPondLicense(); break;
     case "pond-buy": success = E.pondBuy(); break;
     case "pond-open": success = E.pondOpen(); break;
+    case "pond-dismiss": $("pond-report").hidden=true; return;
+    case "pond-box": boxView="all"; thisTab("box",true); $("tab-box").scrollIntoView({block:"nearest"}); return;
     case "send": success = E.send(key); break;
     case "send-all": success = E.sendAll(); break;
     case "auction-auto": E.setAutoAuction(!E.s.autoAuction); break;
@@ -1716,7 +1748,7 @@ document.addEventListener("click", event => {
     case "mute": E.setMute(!E.s.mute); A.mute(!!E.s.mute); break;
     case "reset": clearInput(); $("reset-dialog").showModal(); return;
     case "reset-cancel": $("reset-dialog").close(); return;
-    case "reset-confirm": E.reset(); lastOpen = null; armed = false; clearInput(); A.mute(!!E.s.mute); $("reset-dialog").close(); thisTab("farm"); updateLast(); break;
+    case "reset-confirm": E.reset(); $("pond-report").hidden=true; lastOpen = null; armed = false; clearInput(); A.mute(!!E.s.mute); $("reset-dialog").close(); thisTab("farm"); updateLast(); break;
     default: return;
   }
   if (!success) stamp("目前无法执行，请检查库存、现金或解锁条件。", false);
@@ -1724,6 +1756,19 @@ document.addEventListener("click", event => {
   renderHud();
   renderTab();
 });
+const exactMoney = amount => "$"+amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderPondReport(event) {
+  const report=$("pond-report"), delta=Math.round((event.harvestValue-event.fee)*100)/100;
+  const verdict=delta>0?"血赚":delta<0?"小亏":"回本";
+  $("pond-report-title").textContent="清塘战利品 · "+E.origins[event.origin].short;
+  $("pond-report-total").textContent="本次共开出 "+event.count+" 颗珍珠";
+  $("pond-report-kept").replaceChildren(node("b","入珠盒库存："+event.kept+" 颗"),"（可用于订单和首饰）");
+  $("pond-report-sold").replaceChildren(node("b","滤网自动变现："+event.sold+" 颗"),"（直接到账 +"+exactMoney(event.coins)+"）");
+  $("pond-report-value").replaceChildren("总估值 "+exactMoney(event.harvestValue)+" vs "+(event.estimatedFee?"参考包塘费 ":"实付包塘费 ")+exactMoney(event.fee)+" · ",node("b",verdict+(delta===0?"":" "+(delta>0?"+":"−")+exactMoney(Math.abs(delta)))),"（留库按零售价估算）");
+  report.hidden=false;
+  const rect=report.getBoundingClientRect();
+  if(rect.bottom<0||rect.top>=window.innerHeight)report.scrollIntoView({block:"nearest"});
+}
 E.onEvent = (event) => {
   if (!event) return;
   if (event.type === "open") {
@@ -1733,7 +1778,8 @@ E.onEvent = (event) => {
     const details = [];
     if (event.empty) details.push(fmt(event.empty)+" 个空壳回收");
     if (event.kept) details.push(fmt(event.kept)+" 颗入盒");
-    if (event.sold) details.push(fmt(event.sold)+" 颗进入结算");
+    if (event.sold) details.push(fmt(event.sold)+(event.pond?" 颗已变现":" 颗进入结算"));
+    if (event.pond) renderPondReport(event);
     if (event.overflow) details.push("盒满 · "+fmt(event.overflow)+" 颗转结算");
     stamp((event.perfect ? "完美落刀" : event.pond ? "清塘完成" : "开蚌成功") + " · 收获 " + found + " 颗珍珠" + (details.length ? " · "+details.join(" · ") : "") + "。", true);
     updateLast();
