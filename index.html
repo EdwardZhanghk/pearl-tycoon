@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>开蚌大亨 · Pearl Tycoon V2.4</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>开蚌大亨 · Pearl Tycoon V2.4.1</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#081920;--panel:#102831;--deep:#091c25;--line:#2c5155;--text:#f3f1df;--muted:#b1c7c7;--gold:#ffda8c;--mint:#83e2cc;--pink:#ff9b95;--shadow:#021014af;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -89,6 +89,14 @@ dialog::backdrop{background:#031014c7}
 @media(max-width:450px){.wrap{width:calc(100% - 18px)}.side{grid-template-columns:minmax(0,1fr)}.stage-head{padding:12px;gap:6px}.stage-head h2{font-size:1.26rem}.stage-head p{font-size:.76rem}.qte-area{padding:10px;gap:6px 8px}.qte-open{min-width:88px;padding-inline:7px}.qte-title small{font-size:.64rem}nav{gap:5px;padding:8px 0 11px}nav button{gap:3px;padding-inline:3px;font-size:.79rem}.console nav button{font-size:.72rem}.collection{gap:5px}.supplies{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .worker-panel{margin-bottom:12px}
+.bounty-card{margin:0 0 12px;border:1px solid #ca9862;background:linear-gradient(145deg,#443224,#192c32 72%);box-shadow:0 2px 18px #c3884427}
+.bounty-card[hidden]{display:none}
+.bounty-card .bounty-count{background:#513a26;color:#ffdf9a;border:1px solid #bd925d;font-variant-numeric:tabular-nums}
+.bounty-card .bounty-rate{color:#ffe4ac;font-weight:800;margin:6px 0}
+.bounty-card ul{margin:8px 0 8px 1.3em}
+button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break:break-word;background:#ffd48c;color:#291c17;border-color:#ffd48c}
+.mail-bounty{border:1px solid #b98b52;border-radius:12px;background:#41312466;padding:7px;margin:5px 0}
+.mail-bounty .price{color:#ffdb99}
 .artisan-card{margin:9px 0}
 .artisan-card progress{display:block;width:100%;height:.65rem;accent-color:#6fe5c4;margin:8px 0}
 .artisan-tools>*{margin-top:4px}
@@ -114,7 +122,7 @@ dialog::backdrop{background:#031014c7}
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.4</p><h1>开蚌大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><div><p class="eyebrow">Pearl Tycoon · V2.4.1</p><h1>开蚌大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
@@ -163,6 +171,7 @@ dialog::backdrop{background:#031014c7}
  </section>
  <section id="page-auction" role="tabpanel" aria-labelledby="tab-auction" hidden>
   <div class="section-title"><p class="eyebrow">Pearl Exchange</p><h2>拍卖与邮件</h2><p>成交货款自动入账，明细保存在邮件。<span id="auction-access"></span></p></div>
+  <article class="card body-pad bounty-card" id="auction-bounty" hidden><div id="auction-bounty-content"></div></article>
   <div class="page-grid">
    <article class="card body-pad"><h3>待寄售</h3><div class="actions" style="margin:0 0 8px"><button class="primary" data-action="send-all">填满空闲席位</button><button data-action="auction-auto" aria-pressed="false">自动寄售：关</button></div><div id="waiting-list"></div></article>
    <article class="card body-pad"><h3>寄售中</h3><p id="auction-seats" class="muted"></p><div id="auction-list"></div></article>
@@ -284,7 +293,7 @@ dialog::backdrop{background:#031014c7}
   const allowedFilter=v=>['smart','strict','all'].includes(v);
   const fresh=()=>({version:4,money:25,origin:0,stock:[3,0,0,0],farm:[1,1,1,1],unlocks:[true,false,false,false],
     tech:Object.fromEntries(tech.map(t=>[t.id,0])),stats:freshStats(),book:freshBook(),box:[],boxLimit:BOX_LIMIT,
-    orders:[],jewelry:[],workshop:{},artisans:origins.map(artisanDefault),filter:'smart',auction:[],mail:[],autoAuction:false,mute:false,unread:0,
+    orders:[],jewelry:[],workshop:{},bounty:null,artisans:origins.map(artisanDefault),filter:'smart',auction:[],mail:[],autoAuction:false,mute:false,unread:0,
     ponds:[null,null,null,null],pondLicense:false,pondReady:[0,0,0,0],economy:2,settles:[],basketStock:[0,0,0,0],basketDue:0,basketProgress:0,
     pondCrews:origins.map(crewDefault),serial:0,seed:((Date.now()^Math.random()*0x100000000)>>>0)||27264});
   function activePearl(p){
@@ -382,6 +391,11 @@ dialog::backdrop{background:#031014c7}
     s.jewelry=Array.isArray(s.jewelry)?s.jewelry.filter(item=>item&&Number.isFinite(item.value)&&item.value>=0).map(item=>
       saved.economy===2||!Array.isArray(item.materials)?item:{...item,materials:item.materials.filter(activePearl).map(reappraise)}):[];
     s.workshop=s.workshop&&typeof s.workshop==='object'?s.workshop:{};
+    const storedBounty=saved.bounty;
+    s.bounty=storedBounty && storedBounty.version===1 && Number.isSafeInteger(storedBounty.serial) &&
+      storedBounty.serial>0 && Number.isFinite(storedBounty.expiresAt) && typeof storedBounty.key==='string'?
+      {version:1,serial:storedBounty.serial,expiresAt:Math.min(storedBounty.expiresAt,resumeAt+240000),key:storedBounty.key,
+        recent:Array.isArray(storedBounty.recent)?storedBounty.recent.filter(v=>typeof v==='string').slice(0,3):[]}:null;
     s.artisans=origins.map((_,i)=>{
       const a=artisanDefault(),stored=saved.artisans?.[i];
       if(!stored||stored.hired!==true||finite(s.workshop.level)<i+1)return a;
@@ -655,6 +669,112 @@ dialog::backdrop{background:#031014c7}
     s.auction.push(record);return record;
   }
   E.queueAuction=queueAuction;
+  // These requirements use the material of the finished object, not its recipe name alone.
+  const bountyTemplates=[
+    {key:'zhuji-pendant',kind:'jewelry',grade:1,stage:0,recipe:'pendant',title:'水乡之约',req:['单珠吊坠','主珠：诸暨淡水 · 乳白 · 直径 ≥ 6 mm'], mult:1.25, bonus:.35,
+      match:item=>item.materials?.some(p=>p.origin===0&&p.color===0&&p.size>=6&&p.size<=10)},
+    {key:'round-pendant',kind:'jewelry',grade:1,stage:0,recipe:'pendant',title:'月光柜台',req:['单珠吊坠','主珠：诸暨淡水 · 淡粉 · 直径 ≥ 6 mm'], mult:1.30, bonus:.40,
+      match:item=>item.materials?.some(p=>p.origin===0&&p.color===1&&p.size>=6&&p.size<=10)},
+    {key:'akoya-studs',kind:'jewelry',grade:2,stage:1,recipe:'earrings',title:'港灯双星',req:['对称耳钉','至少一颗配珠：宇和岛 · 樱花粉 · 直径 ≥ 6 mm'], mult:1.30, bonus:.45,
+      match:item=>item.materials?.some(p=>p.origin===1&&p.color===3&&p.size>=6&&p.size<=13)},
+    {key:'large-white',kind:'pearl',grade:0,stage:2,title:'珠行收白',req:['单颗裸珠','乳白 · 直径 ≥ 8 mm · 圆度 ≥ 65%'], mult:1.25, bonus:.35,
+      match:item=>item.color===0&&item.size>=8&&item.round>=.65},
+    {key:'south-gold',kind:'pearl',grade:0,stage:2,title:'盛夏金潮',req:['单颗裸珠','澳洲南洋 · 浓金 · 直径 ≥ 10 mm'], mult:1.35, bonus:.55,
+      match:item=>item.origin===2&&item.color===5&&item.size>=10},
+    {key:'silver-akoya',kind:'pearl',grade:0,stage:2,title:'深巷银蓝',req:['单颗裸珠','宇和岛 · 银蓝 · 直径 ≥ 7 mm'], mult:1.30, bonus:.50,
+      match:item=>item.origin===1&&item.color===4&&item.size>=7},
+    {key:'south-bracelet',kind:'jewelry',grade:3,stage:2,recipe:'bracelet',title:'南风手链',req:['典雅手链','至少一颗配珠：澳洲南洋 · 浓金 · 直径 ≥ 9 mm'], mult:1.40, bonus:.60,
+      match:item=>item.materials?.some(p=>p.origin===2&&p.color===5&&p.size>=9&&p.size<=16)},
+    {key:'tahiti-rare',kind:'pearl',grade:0,stage:3,title:'深海幻彩',req:['单颗裸珠','大溪地 · 茄紫 · 直径 ≥ 9 mm'], mult:1.45, bonus:.70,
+      match:item=>item.origin===3&&item.color===7&&item.size>=9},
+    {key:'royal-rare',kind:'jewelry',grade:4,stage:3,recipe:'crown',title:'王室夜宴',req:['高定皇冠','同一颗主石：大溪地 · 孔雀绿 · 直径 ≥ 9 mm'], mult:1.50, bonus:.80,
+      match:item=>item.materials?.some(p=>String(p.id)===String(item.centerId)&&p.origin===3&&p.color===6&&p.size>=9)}
+  ];
+  const bountyCriteria={
+    'zhuji-pendant':{origin:0,minSize:6,maxSize:10,colorId:0,colorIds:[0]},
+    'round-pendant':{origin:0,minSize:6,maxSize:10,colorId:1,colorIds:[1]},
+    'akoya-studs':{origin:1,minSize:6,maxSize:13,colorId:3,colorIds:[3]},
+    'large-white':{colorId:0,colorIds:[0],minSize:8,minRound:.65},
+    'south-gold':{origin:2,colorId:5,colorIds:[5],minSize:10},
+    'silver-akoya':{origin:1,colorId:4,colorIds:[4],minSize:7},
+    'south-bracelet':{origin:2,minSize:9,maxSize:16,colorId:5,colorIds:[5]},
+    'tahiti-rare':{origin:3,colorId:7,colorIds:[7],minSize:9},
+    'royal-rare':{origin:3,colorId:6,colorIds:[6],minSize:9,center:true}
+  };
+  const bountyTemplatesByKey=Object.fromEntries(bountyTemplates.map(t=>[t.key,t]));
+  function bountyEligible(t){
+    return !!t&&s.unlocks[t.stage]===true&&Number(s.workshop?.level||0)>=t.grade
+      &&(t.kind==='pearl'?E.auctionUnlocked():E.jewelryAuctionUnlocked());
+  }
+  function bountyHash(n){
+    let x=n|0;
+    x=Math.imul(x^(x>>>16),0x21f0aaad);
+    x=Math.imul(x^(x>>>15),0x735a2d97);
+    return (x^(x>>>15))>>>0;
+  }
+  function newBounty(prior){
+    const pool=bountyTemplates.filter(bountyEligible);
+    if(!pool.length)return null;
+    const recent=prior?[prior.key,...prior.recent.filter(k=>k!==prior.key)].slice(0,3):[];
+    let candidates=pool.filter(t=>!recent.includes(t.key));
+    if(!candidates.length)candidates=pool.filter(t=>t.key!==prior?.key);
+    if(!candidates.length)candidates=pool;
+    const serial=(prior?.serial||0)+1, roll=bountyHash(serial+(s.seed>>>0));
+    const key=candidates[roll%candidates.length].key;
+    return {version:1,serial,key,recent,expiresAt:clock+150000+bountyHash(roll+17)%90001};
+  }
+  function readBounty(){
+    if(!E.jewelryAuctionUnlocked())return null;
+    touch();
+    const prior=s.bounty;
+    if(prior?.expiresAt>clock&&bountyEligible(bountyTemplatesByKey[prior.key]))return prior;
+    if(!workerWriteAllowed())return null;
+    const next=newBounty(prior);
+    if(!next)return null;
+    s.bounty=next;
+    if(!save()){s.bounty=prior;return null;}
+    return next;
+  }
+  function bountyView(order){
+    const t=bountyTemplatesByKey[order.key];
+    return {id:'bounty-'+order.serial+'-'+order.key,key:order.key,kind:t.kind,title:t.title,
+      description:t.kind==='jewelry'?'寄拍符合要求的成品首饰':'寄拍符合要求的单颗裸珠',
+      requirements:[...t.req],recipeId:t.recipe||null,criteria:{...bountyCriteria[t.key],colorIds:[...bountyCriteria[t.key].colorIds]},expiresAt:order.expiresAt,multiplier:t.mult,bonusRate:t.bonus};
+  }
+  E.getBounty=()=>{const order=readBounty();return order?bountyView(order):null;};
+  E.bountyQuote=(item,kind='jewelry')=>{
+    if(!item||!Number.isFinite(item.value)||item.value<=0||typeof item.id==='undefined')return null;
+    const order=readBounty(), t=order&&bountyTemplatesByKey[order.key];
+    if(!t||t.kind!==kind||(kind==='jewelry'&&(t.recipe!==item.recipeId||!Array.isArray(item.materials)))||
+      (kind==='pearl'&&!activePearl(item))||!t.match(item))return null;
+    const base=cash(item.value*t.mult), bonus=cash(item.value*t.bonus);
+    const price=cash(base+bonus);
+    return {...bountyView(order),base,bonus,price};
+  };
+  E.claimBounty=(item,kind,expectedId)=>{
+    if(!workerWriteAllowed())return {ok:false,error:'本页存档不可写。请在最新可保存窗口继续。'};
+    const quote=E.bountyQuote(item,kind);
+    if(!quote||expectedId!==quote.id)return {ok:false,error:'悬赏已更新，或材料不再符合；未消耗拍品。'};
+    const from=kind==='jewelry'?'jewelry':'box', inv=s[from], index=inv.findIndex(p=>p===item);
+    if(index<0)return {ok:false,error:'没有找到该拍品；未支付悬赏。'};
+    if(s.money+quote.price>MAX_MONEY)return {ok:false,error:'金币已接近上限，悬赏不会消耗拍品。'};
+    const prior=s.bounty, next=newBounty(prior);
+    if(!next)return {ok:false,error:'悬赏暂不可用；未消耗拍品。'};
+    const oldMoney=s.money, oldEarned=s.stats.earned, oldSold=s.stats.soldAtAuction, oldMail=s.mail, oldUnread=s.unread;
+    s[from]=[...inv.slice(0,index),...inv.slice(index+1)];
+    credit(quote.price);
+    const mail={id:item.id,pearl:item,item,kind,status:'bounty',price:quote.price,base:quote.base,bonus:quote.bonus,
+      bountyId:quote.id,bountyTitle:quote.title,mult:quote.multiplier+quote.bonusRate,at:clock,crit:false};
+    s.mail=[mail,...oldMail].slice(0,120);
+    s.unread=Math.min(oldUnread+1,s.mail.length);s.stats.soldAtAuction++;s.bounty=next;
+    if(!save()){
+      s[from]=inv;s.money=oldMoney;s.stats.earned=oldEarned;s.stats.soldAtAuction=oldSold;
+      s.mail=oldMail;s.unread=oldUnread;s.bounty=prior;
+      return {ok:false,error:'存档未写入；本页未消耗拍品或领取。'};
+    }
+    emit({type:'mail',mail});
+    return {ok:true,item,bounty:quote,price:quote.price};
+  };
   E.pearlRetail=p=>cash(p.value*(1+bonus().price));
   E.standardPearlSale=()=>{
     const pearls=s.box.filter(p=>!p.special);
@@ -678,8 +798,12 @@ dialog::backdrop{background:#031014c7}
     const coins=credit(cash(dispose.reduce((sum,p)=>sum+p.value,0)*(1+bonus().price)));
     touch();save();emit({type:'settle',coins,source:'retail'});return true;
   };
-  E.send=id=>{
-    const idx=s.box.findIndex(p=>p.special&&String(p.id)===String(id));if(idx<0||!queueAuction(s.box[idx]))return false;
+  E.send=(id,expectedBountyId)=>{
+    const idx=s.box.findIndex(p=>String(p.id)===String(id));
+    if(idx<0)return false;
+    const item=s.box[idx], bounty=E.bountyQuote(item,'pearl');
+    if(expectedBountyId!==undefined||bounty)return E.claimBounty(item,'pearl',expectedBountyId===undefined?bounty.id:expectedBountyId).ok;
+    if(!item.special||!queueAuction(item))return false;
     s.box.splice(idx,1);return action('auction');
   };
   E.sendAll=()=>{
@@ -888,6 +1012,8 @@ dialog::backdrop{background:#031014c7}
     if(s.artisans.some(a=>a.auto&&a.due<=clock)&&workerWriteAllowed())changed=E.tickArtisans?.()||changed;
     if(storageStatus!=='conflict'&&(msgs.length||changed||clock-lastFlush>=15000))save();
     msgs.forEach(emit);
+    const beforeBounty=s.bounty, currentBounty=readBounty();
+    if(currentBounty&&currentBounty!==beforeBounty)emit({type:'change',action:'bounty-refresh'});
   };
   E.format=n=>{
     if(!Number.isFinite(n))return '—';
@@ -1295,11 +1421,13 @@ dialog::backdrop{background:#031014c7}
     action('jewelry-retail',{item,price});
     return {ok:true,item,price};
   };
-  E.auctionJewelry = id=>{
+  E.auctionJewelry = (id,expectedBountyId)=>{
     const s=initialize(), i=s.jewelry.findIndex(p=>p.id===id);
     if(i<0) return fail('珠宝不在库存中');
     if(!E.jewelryAuctionUnlocked()) return fail(E.jewelryAuctionRequirement);
     const item=s.jewelry[i];
+    const bounty=E.bountyQuote(item,'jewelry');
+    if(expectedBountyId!==undefined||bounty)return E.claimBounty(item,'jewelry',expectedBountyId===undefined?bounty.id:expectedBountyId);
     const auction=E.queueAuction(item,{kind:'jewelry',...JEWELRY_AUCTION,critChance:item.jackpot?.04:0});
     if(!auction) return fail('拍卖席位已满，请等当前拍品成交或扩建。');
     s.jewelry.splice(i,1);
@@ -1811,17 +1939,55 @@ function remaining(due) {
   const seconds = Math.max(0, Math.ceil((due - Date.now()) / 1000));
   return seconds > 60 ? Math.floor(seconds / 60) + " 分 " + seconds % 60 + " 秒" : seconds + " 秒";
 }
+const bountyTitle="限时悬赏";
+const bountyHit="命中悬赏！上架即秒拍";
+function bountyButton(verb,key,quote,regular,disabled,skin){
+  const btn=button(quote?bountyHit:regular,verb,key,quote?false:disabled,skin);
+  if(quote){
+    btn.dataset.bountyId=String(quote.id);btn.classList.add("bounty-match");
+    btn.title="立即到账 "+exactMoney(quote.price)+"（成交 "+exactMoney(quote.base)+"，悬赏 +"+exactMoney(quote.bonus)+"）";
+  }
+  return btn;
+}
+function renderBounty(){
+  const card=$("auction-bounty"), body=$("auction-bounty-content");
+  card.hidden=typeof E.getBounty!=="function";
+  if(card.hidden)return;
+  const bounty=E.getBounty();
+  if(!bounty){
+    delete card.dataset.bountyId;
+    body.replaceChildren(row(bountyTitle,E.jewelryAuctionRequirement+"后开启限时悬赏。",node("span","未开放","tag lock")),
+      node("p","命中后直接成交、额外得奖励，不占拍卖席。","muted"));
+    return;
+  }
+  const due=bounty.expiresAt,tag=node("span",remaining(due),"tag bounty-count");
+  tag.dataset.due=String(due);tag.setAttribute("aria-label","悬赏剩余时间");
+  card.dataset.bountyId=String(bounty.id);
+  const kind=bounty.kind==="jewelry"?"首饰":"裸珠";
+  body.replaceChildren(
+    row(bountyTitle+" · "+kind,bounty.title,tag),
+    node("p",bounty.description||"满足指定要求的拍品可立即成交。","muted"),
+    requirements(bounty.requirements),
+    node("p","成交按估价 ×"+fmt(bounty.multiplier)+"，额外奖励再加估价的 "+fmt(bounty.bonusRate*100)+"%。","bounty-rate"),
+    node("p",(bounty.kind==="jewelry"?"同一颗镶嵌珠须同时满足颜色与尺寸要求。":"")+
+      "手动单件上架才触发；不占席、不会流拍、无手续费，到账记录进入邮件。","muted"),
+    button(bounty.kind==="jewelry"?"去展柜找匹配首饰":"看匹配裸珠 · 含普通珠","bounty-matches",bounty.kind,false,"secondary"));
+}
 function renderAuction() {
   const s = E.s;
+  renderBounty();
   const open=E.auctionUnlocked(), free=E.auctionSlotsFree();
   const hammer=E.auctionDuration();
   $("auction-seats").textContent=s.auction.length+" / "+E.auctionCapacity()+" 席在拍 · "+(free?"空闲 "+free+" 席":"席位已满")+
     " · 新拍品 "+fmt(hammer.minMs/1000)+"–"+fmt(hammer.maxMs/1000)+" 秒"+(hammer.reduction?"（快拍 −"+hammer.reduction+"%）":"")+"。";
   $("auction-access").textContent=" · "+(open?"裸珠与首饰均可寄拍，免手续费。":(E.jewelryAuctionUnlocked()?"首饰寄拍已开放，免手续费；":"")+"裸珠寄拍在解锁澳洲南洋后开放。旧寄拍照常结算。");
-  const specials = pearlBox().filter(p=>p.special);
-  const waiting = specials.slice(-maxList).reverse();
-  $("waiting-list").replaceChildren(...(waiting.length ? waiting.map(p => pearlRow(p, button("送去拍卖", "send", p.id, !open || !free, "quiet"))) : [empty("暂无待寄售珍珠。")]));
-  if (specials.length > maxList) $("waiting-list").append(empty("显示最新 " + maxList + " 颗。批量寄售只填空闲席位。"));
+  const vault=pearlBox(), specials=vault.filter(p=>p.special);
+  const bountyMatches=vault.map(p=>({p,quote:E.bountyQuote?.(p,"pearl")})).filter(x=>x.quote).reverse();
+  const matchedIds=new Set(bountyMatches.map(({p})=>p.id));
+  const waiting=bountyMatches.concat(specials.filter(p=>!matchedIds.has(p.id)).reverse().map(p=>({p})));
+  $("waiting-list").replaceChildren(...(waiting.length ? waiting.slice(0,maxList).map(({p,quote}) =>
+    pearlRow(p,bountyButton("send",p.id,quote,"送去拍卖",!open||!free,"quiet"))) : [empty("暂无待寄售珍珠。")]));
+  if (waiting.length>maxList) $("waiting-list").append(empty("悬赏匹配优先显示，本栏最多 "+maxList+" 颗。批量寄售只填空闲席位。"));
   action("send-all").disabled = !open || !free || specials.length === 0;
   action("auction-auto").disabled = !open;
   action("auction-auto").textContent = "自动寄售：" + (open && s.autoAuction ? "开" : "关");
@@ -1834,9 +2000,12 @@ function renderAuction() {
   }) : [empty("当前没有正在寄售的拍品。")]));
   action("mail-read").disabled = !s.unread;
   $("mail-list").replaceChildren(...(s.mail.length ? s.mail.slice(0,maxList).map((item, i) => {
-    const extra = item.status==="unsold" ? "流拍 · 已原样退回成品栏" :
-      (item.crit ? "拍卖行暴击成交 · " : "拍卖行成交 · ") + "×" + fmt(item.mult || 1);
-    return auctionRow(item, node("b", money(item.price), "price"), extra, i < s.unread);
+    const matching=item.status==="bounty";
+    const extra=matching?"限时悬赏秒拍成交 · "+(item.bountyTitle||"限时悬赏")+" · 成交 "+exactMoney(item.base)+" + 奖励 "+exactMoney(item.bonus)+" · 0 手续费":
+      item.status==="unsold"?"流拍 · 已原样退回成品栏":(item.crit?"拍卖行暴击成交 · ":"拍卖行成交 · ")+"×"+fmt(item.mult||1);
+    const wrap=auctionRow(item,node("b",matching?exactMoney(item.price):money(item.price),"price"),extra,i<s.unread);
+    if(matching){wrap.classList.add("mail-bounty");wrap.dataset.bountyMail=String(item.bountyId||"");}
+    return wrap;
   }) : [empty("没有拍卖邮件；成交或流拍后都会在这里留记录。")]));
 }
 function business(result, message) {
@@ -1911,7 +2080,8 @@ function renderBox() {
   list.replaceChildren(...(matching.length?matching.slice(-60).reverse().map(p=>{
     const actions=node("div",undefined,"actions");
     actions.append(button("出售","sell-pearl",p.id,false,"quiet"));
-    if(p.special&&E.auctionUnlocked()) actions.append(button("寄拍","send",p.id,false,"secondary"));
+    const quote=E.bountyQuote?.(p,"pearl");
+    if(quote||(p.special&&E.auctionUnlocked())) actions.append(bountyButton("send",p.id,quote,"寄拍",false,"secondary"));
     return pearlRow(p,actions,description(p)+" · 可售 "+money(E.pearlRetail(p)));
   }):[empty("没有符合筛选的珠子。")]));
   list.scrollTop=y;
@@ -2034,13 +2204,16 @@ function renderWorkshop() {
   $("workshop-tray").replaceChildren(...(stock.length?stock.map(item=>{
     const card=node("div",undefined,"minicard");
     card.append(jewelCanvas(item),row(item.name || "工坊首饰",item.bonusLabel,node("strong",money(item.value),"price")));
+    const quote=E.bountyQuote?.(item,"jewelry");
     const risk=E.jewelryAuctionRisk(item);
-    const riskText=node("p",risk===0?"精品 · 流拍率 0%":"流拍率 "+risk+"% · 流拍原样退回",risk===0?"match-good":"match-warn");
-    riskText.dataset.auctionRisk=String(risk);
+    const riskLabel=quote?"秒拍 · 到账 "+exactMoney(quote.price)+"（成交 "+exactMoney(quote.base)+" + 奖励 "+exactMoney(quote.bonus)+"）":
+      risk===0?"精品 · 流拍率 0%":"流拍率 "+risk+"% · 流拍原样退回";
+    const riskText=node("p",riskLabel,quote||risk===0?"match-good":"match-warn");
+    riskText.dataset.auctionRisk=String(quote?0:risk);
     card.append(riskText);
     const actions=node("div",undefined,"actions");
     actions.append(button("集市卖出 · "+money(item.value),"jewelry-sell",item.id,false,"secondary"),
-      button(E.auctionSlotsFree()?"送去拍卖 · 流拍 "+risk+"%":"拍卖席位已满","jewelry-auction",item.id,!auctionOpen||!E.auctionSlotsFree(),"primary"));
+      bountyButton("jewelry-auction",item.id,quote,E.auctionSlotsFree()?"送去拍卖 · 流拍 "+risk+"%":"拍卖席位已满",!auctionOpen||!E.auctionSlotsFree(),"primary"));
     card.append(actions);return card;
   }):[empty("制作好的首饰会收纳在这里。")]));
 }
@@ -2227,7 +2400,15 @@ document.addEventListener("click", event => {
     case "pond-open": success = E.pondOpen(); break;
     case "pond-dismiss": $("pond-report").hidden=true; return;
     case "pond-box": boxView="all"; thisTab("box",true); $("tab-box").scrollIntoView({block:"nearest"}); return;
-    case "send": success = E.send(key); break;
+    case "bounty-matches":
+      if(key==="jewelry"){thisTab("workshop",true);$("workshop-tray").scrollIntoView({block:"start"});}
+      else $("waiting-list").scrollIntoView({block:"nearest"});
+      return;
+    case "send": {
+      const id=btn.dataset.bountyId;success=E.send(key,id);
+      if(!success&&id){localNotice("当前悬赏已变化，拍品仍在珠盒。",false);renderHud();renderTab();return;}
+      break;
+    }
     case "send-all": success = E.sendAll(); break;
     case "auction-auto": E.setAutoAuction(!E.s.autoAuction); break;
     case "box-view": boxView = key; renderBox(); return;
@@ -2245,7 +2426,11 @@ document.addEventListener("click", event => {
     case "recipe-preview": previewRecipe = previewRecipe === key ? null : key; renderWorkshop(); return;
     case "recipe-craft": success = business(E.craftJewelry(key), "已制成首饰，可在集市卖出。"); break;
     case "jewelry-sell": success = business(E.sellJewelry(key), "首饰已在集市售出，款项已到账。"); break;
-    case "jewelry-auction": success = business(E.auctionJewelry(key), "成品首饰已送去拍卖。"); break;
+    case "jewelry-auction": {
+      const result=E.auctionJewelry(key,btn.dataset.bountyId);
+      success=result?.bounty?result.ok===true:business(result,"成品首饰已送去拍卖。");
+      break;
+    }
     case "mail-read": E.readMail(); break;
     case "mute": E.setMute(!E.s.mute); A.mute(!!E.s.mute); break;
     case "reset": clearInput(); $("reset-dialog").showModal(); return;
@@ -2288,7 +2473,10 @@ E.onEvent = (event) => {
     updateLast();
   } else if (event.type === "settle" || event.type === "mail") {
     if (event.type === "mail" && event.mail) {
-      if(event.mail.status==="unsold"){
+      if(event.mail.status==="bounty"){
+        const text="限时悬赏秒拍成交 · "+exactMoney(event.mail.price)+" 已到账（含奖励 "+exactMoney(event.mail.bonus)+"）";
+        stamp(text,true);localNotice(text,true);
+      }else if(event.mail.status==="unsold"){
         const title=(event.mail.item||event.mail.pearl)?.name||"首饰";
         const notice="流拍 · "+title+"已退回成品栏，未收款、未扣手续费。";
         localNotice(notice,false);
