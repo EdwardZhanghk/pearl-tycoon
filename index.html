@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.3</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.3.1</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#081920;--panel:#102831;--deep:#091c25;--line:#2c5155;--text:#f3f1df;--muted:#b1c7c7;--gold:#ffda8c;--mint:#83e2cc;--pink:#ff9b95;--shadow:#021014af;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -9,8 +9,8 @@ button:hover:not(:disabled){border-color:var(--gold);background:#28565a}
 button:active:not(:disabled){transform:translateY(1px)}
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 button:disabled{cursor:not-allowed;opacity:.55}
-.console nav{grid-template-columns:repeat(3,minmax(0,1fr))}
-.console nav button{overflow:hidden;text-overflow:ellipsis}
+.console nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.console nav button{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .quick-bar{display:flex;align-items:center;gap:8px;padding:9px 15px;background:#182e30;border-bottom:1px solid var(--line)}
 .quick-bar span{font-size:.81rem;color:var(--gold);flex:1 1 80px}
 .quick-bar button{padding-inline:9px;font-size:.78rem}
@@ -205,7 +205,7 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.3 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.3.1 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" id="abyss-contact" data-action="abyss-contact" hidden>找守潮人</button><button type="button" class="quiet" id="abyss-ending" data-action="abyss-ending" hidden>周目结局</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
@@ -236,6 +236,7 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
  <nav role="tablist" aria-label="游戏页面">
   <button role="tab" id="tab-farm" aria-controls="page-farm" aria-selected="true" data-tab="farm">产地与包塘</button>
   <button role="tab" id="tab-tech" aria-controls="page-tech" aria-selected="false" data-tab="tech">科技升级</button>
+  <button role="tab" id="tab-workers" aria-controls="page-workers" aria-selected="false" data-tab="workers">养殖场人事</button>
   <button role="tab" id="tab-auction" aria-controls="page-auction" aria-selected="false" data-tab="auction">拍卖与邮件 <span id="mail-dot" class="dot" hidden>0</span></button>
   <button role="tab" id="tab-box" aria-controls="page-box" aria-selected="false" data-tab="box">珍珠盒</button>
   <button role="tab" id="tab-workshop" aria-controls="page-workshop" aria-selected="false" data-tab="workshop">首饰工坊</button>
@@ -250,8 +251,11 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
  </section>
  <section id="page-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
   <div class="section-title"><p class="eyebrow">Workshop Research</p><h2>科技升级</h2><p>不看在线时长。满足前置科技、金币和图鉴即可升级；部分项目还要求亲手开贝。</p></div>
-  <article class="card body-pad worker-panel"><h3>养殖场人事</h3><p class="muted">四个养殖场各 5 席，雇佣后常驻工作。工人用饵料采收，不占散装库存、不计手开、离线不补产。</p><div id="worker-management"></div></article>
   <div id="tech-list" class="page-grid"></div>
+ </section>
+ <section id="page-workers" role="tabpanel" aria-labelledby="tab-workers" hidden>
+  <div class="section-title"><p class="eyebrow">Hatchery Crews</p><h2>养殖场人事</h2><p>四个养殖场各 5 席，雇佣后常驻工作。工人用饵料采收，不占散装库存、不计手开、离线不补产。</p></div>
+  <article class="card body-pad worker-panel"><h3>雇佣工人</h3><div id="worker-management"></div></article>
  </section>
  <section id="page-auction" role="tabpanel" aria-labelledby="tab-auction" hidden>
   <div class="section-title"><p class="eyebrow">Pearl Exchange</p><h2>拍卖与邮件</h2><p>成交货款自动入账，明细保存在邮件。<span id="auction-access"></span></p></div>
@@ -2204,7 +2208,7 @@ const money = (v) => E.formatMoney ? E.formatMoney(v) : "¥" + fmt(v);
 const finite = (v) => Number.isFinite(Number(v));
 const get = (obj, key, fallback) => obj && obj[key] !== undefined ? obj[key] : fallback;
 const maxList = 30;
-const titles = { farm: "产地与包塘", tech: "科技升级", auction: "拍卖与邮件", box: "珍珠盒", workshop: "首饰工坊", blackjack: "港口牌桌 / 21 点", collection: "收藏室" };
+const titles = { farm: "产地与包塘", tech: "科技升级", workers: "养殖场人事", auction: "拍卖与邮件", box: "珍珠盒", workshop: "首饰工坊", blackjack: "港口牌桌 / 21 点", collection: "收藏室" };
 
 let tab = "farm";
 let armedAt = 0, armed = false, nextAttempt = 0;
@@ -2434,6 +2438,15 @@ function updateWorkerProgress() {
     span.textContent=(blocked||"下次采收 "+Math.ceil(left/1000)+" 秒")+" · 已采 "+fmt(w.opened)+" 只"+suffix;
   });
 }
+function keepControlFocus(region, render) {
+  const active=document.activeElement;
+  const recover=region.contains(active)&&active?.dataset.action ? {...active.dataset} : null;
+  render();
+  if(!recover)return;
+  const next=[...region.querySelectorAll("button[data-action]")].find(b=>b.dataset.action===recover.action&&b.dataset.key===recover.key&&!b.disabled);
+  if(next)next.focus({preventScroll:true});
+  else {region.tabIndex=-1;region.focus({preventScroll:true});}
+}
 function renderWorkers() {
   const holder=$("worker-management"),s=E.s,cards=[];
   E.origins.forEach((o,i)=>{
@@ -2464,15 +2477,11 @@ function renderWorkers() {
     list.append(row("待清篮 "+trash.count+" / "+E.workerTrashCap+" 颗","旧碎珠须手动出售；达标珍珠直接入珠盒。",button("一键出售 · "+money(trash.coins),"worker-trash",i,trash.count===0,"secondary")));
     card.append(list);cards.push(card);
   });
-  holder.replaceChildren(...cards);updateWorkerProgress();
+  keepControlFocus(holder,()=>holder.replaceChildren(...cards));updateWorkerProgress();
 }
 function renderTech() {
-  const active=document.activeElement, holder=$("worker-management"), techList=$("tech-list");
-  const recover=(holder.contains(active)||techList.contains(active))&&active?.dataset.action
-    ? {action:active.dataset.action,key:active.dataset.key} : null;
-  const inWorker=recover&&holder.contains(active);
-  renderWorkers();
-  $("tech-list").replaceChildren(...E.tech.map((item) => {
+  const techList=$("tech-list");
+  keepControlFocus(techList,()=>techList.replaceChildren(...E.tech.map(item => {
     const level = Number(E.s.tech[item.id]) || 0, fee = costAt(item, level);
     const card = node("article", undefined, "card body-pad");
     const title = row(item.name, item.desc, node("span", "Lv." + level, "tag ok"));
@@ -2484,13 +2493,7 @@ function renderTech() {
     if (typeof summary === "string") title.firstChild.append(node("p", summary));
     card.append(title, acts);
     return card;
-  }));
-  if(recover){
-    const region=inWorker?holder:techList;
-    const next=[...region.querySelectorAll("button[data-action]")].find(b=>b.dataset.action===recover.action&&b.dataset.key===recover.key&&!b.disabled);
-    if(next)next.focus({preventScroll:true});
-    else {region.tabIndex=-1;region.focus({preventScroll:true});}
-  }
+  })));
 }
 function timeDue(record) {
   const due = get(record, "due", get(record, "readyAt", get(record, "end", get(record, "matureAt", 0))));
@@ -3020,6 +3023,7 @@ function blackjackClick(verb,key){
 function renderTab() {
   if (tab === "farm") renderFarm();
   else if (tab === "tech") renderTech();
+  else if (tab === "workers") renderWorkers();
   else if (tab === "auction") renderAuction();
   else if (tab === "box") renderBox();
   else if (tab === "workshop") renderWorkshop();
@@ -3396,7 +3400,7 @@ function story(force=false){
     tutorial1:["防波堤上的陌生人","「珍珠很好，但是要小心它。放到盒子里关起来就没事了，空壳也能换点钱。」","继续","tutorial"],
     tutorial2:["衣领动了一下","他的脖子上鼓起一块。一只触手伸了出来，冲你挥了挥。引导员若无其事地按了回去。","去开第一只贝壳","tutorial"],
     guideBox:["五只贝壳，小有收成","「珠盒能放裸珠，首饰盒能看加工的成品。科技里花点钱让你工作更轻松，别漏了。」"],
-    guideHire:["养殖场该添人了","「养殖场变大了，人手也该添一位。科技页往下找【雇佣工人】，让他替你干活。」"],
+    guideHire:["养殖场该添人了","「养殖场变大了，人手也该添一位。去【养殖场人事】页找【雇佣工人】，让他替你干活。」"],
     millionBrief:["离圆满还差一步","「看看现在的你，什么都不缺了。接下来看看你赚到第一个一百万要多久吧。」","知道了","million-brief"],
     fork:["百万富翁","「祝贺你成为了百万富翁，可以尽情享受生活了！」"],
     talk:["守潮人","「如果我是你我就不会好奇，无知有时候也是一种美德」"],
@@ -3453,7 +3457,7 @@ function abyssRender(){
     lastTide=tier;document.body.dataset.tide=tier;
     document.querySelector(".brand").classList.toggle("abyss-brand-on",brand);
     $("abyss-favicon").href="data:image/svg+xml,"+encodeURIComponent(svgIcon(brand));
-    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.3");
+    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.3.1");
     if(!tier)clearSignals();
   }
   // Never redraw the tutorial illustration mid-animation.
@@ -3544,7 +3548,7 @@ function abyssClick(verb,key){
   }
   const r=E.abyssAction(verb,key);
   if(r.ok&&(verb==="guide-box"||verb==="guide-hire")){
-    if(key==="workers"){thisTab("tech");document.querySelector(".worker-panel").scrollIntoView({block:"start"});}
+    if(key==="workers"){thisTab("workers");$("tab-workers").focus({preventScroll:true});$("page-workers").scrollIntoView({block:"start"});}
     else if(key==="box"||key==="tech"||key==="workshop"){thisTab(key,true);$(key==="workshop"?"workshop-tray":"tab-"+key).scrollIntoView({block:"nearest"});}
   }
   renderHud();renderTab();musicSync();
@@ -3568,7 +3572,7 @@ function frame(now) {
     nextSecond = now + 250;
     renderBasket();
     renderSaveStatus();
-    if(tab==="tech")updateWorkerProgress();
+    if(tab==="workers")updateWorkerProgress();
     if(tab==="workshop")updateArtisanProgress();
     document.querySelectorAll("[data-due]").forEach(n => {
       const due = Number(n.dataset.due);
