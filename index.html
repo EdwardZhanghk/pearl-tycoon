@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.2</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.3</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#081920;--panel:#102831;--deep:#091c25;--line:#2c5155;--text:#f3f1df;--muted:#b1c7c7;--gold:#ffda8c;--mint:#83e2cc;--pink:#ff9b95;--shadow:#021014af;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -178,12 +178,34 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
   #abyss-contract{transition:none}.abyss-faut{text-shadow:none}
 }
 
+.bj-hand{display:flex;flex-wrap:wrap;gap:clamp(4px,1.5vw,10px);align-items:center;min-height:78px;padding:6px 4px;overflow:clip}
+.bj-card{display:block;position:relative;flex:none;width:clamp(43px,13vw,68px);aspect-ratio:5/7;border:1px solid #fff5de;border-radius:8px;color:#203a3b;background:linear-gradient(142deg,#fffef7,#eee4cc);box-shadow:0 3px 6px #060e14a0;overflow:hidden;font:700 .85rem/1 Georgia,serif}
+.bj-card--red{color:#a13c4d}.bj-card__corner{position:absolute;top:4px;left:5px;display:grid;justify-items:center;gap:1px}
+.bj-card__corner--far{inset:auto 5px 4px auto;transform:rotate(180deg)}
+.bj-card__pip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(1.15rem,5vw,1.95rem);line-height:1}
+.bj-card--hidden{border-color:#c7a66d;background:repeating-linear-gradient(42deg,#285051 0 4px,#213b45 4px 8px);color:#ffdf9a}
+.bj-card--hidden::before{content:"";position:absolute;inset:4px;border:1px solid #d3b77c;border-radius:5px}
+.bj-card--tide:not(.bj-card--hidden){color:#49355d;background:linear-gradient(142deg,#f7ebfa,#cbd3e6);border-color:#eae0fb}
+.bj-card--tide.bj-card--red{color:#833656}.bj-card--tide.bj-card--hidden{color:#f4b9fb;background:repeating-linear-gradient(42deg,#493657 0 4px,#30324d 4px 8px)}
+.bj-card--dealt{animation:bj-arrive .28s cubic-bezier(.19,.8,.4,1) both;animation-delay:var(--bj-delay,0ms)}
+@keyframes bj-arrive{from{opacity:0;transform:translate(12px,-7px) rotate(6deg) scale(.92)}}
+@media(prefers-reduced-motion:reduce){.bj-card--dealt{animation:none}}
+.bj-shell{container-type:inline-size}.bj-lock{color:var(--text);border-inline-start:3px solid #b79260;padding:.6rem .8rem;background:rgba(187,134,68,.09);overflow-wrap:anywhere}
+.bj-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.bj-head h3,.bj-head p{margin:.2rem 0}
+.bj-stats,.bj-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px;margin:10px 0}
+.bj-stats .metric{min-width:0;flex-wrap:wrap;gap:.25rem .5rem}.bj-stats b,.bj-actions button{overflow-wrap:anywhere}
+.bj-felt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:1rem;padding:clamp(8px,3vw,19px);border-radius:14px;background:radial-gradient(ellipse at top,#286667,#172f3e 80%);color:#fcf5df;border:1px solid #ad9272}
+.bj-felt h4{margin:0;font-size:.95rem;color:inherit}.bj-natural,.bj-felt .bj-natural{color:#e6b552;font-weight:800}
+.bj-note{font-size:.9rem;margin:.5rem 0;overflow-wrap:anywhere}.bj-dealer-quote{font-style:italic;font-size:.87rem;color:var(--muted)}
+.bj-mode{min-width:0}.bj-mode button{width:100%}.bj-mode small{display:block;margin:3px 5px}
+.bj-actions{margin-block:9px;gap:8px}.bj-actions button,.bj-mode button{min-height:44px;min-width:min(44px,100%);max-width:100%;white-space:normal}
+.bj-shell button[aria-pressed=true]{border-color:#c59859;box-shadow:inset 0 0 0 1px #c59859;font-weight:800}
 </style>
 <link id="abyss-favicon" rel="icon" type="image/svg+xml">
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.2 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.3 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" id="abyss-contact" data-action="abyss-contact" hidden>找守潮人</button><button type="button" class="quiet" id="abyss-ending" data-action="abyss-ending" hidden>周目结局</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
@@ -217,6 +239,7 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
   <button role="tab" id="tab-auction" aria-controls="page-auction" aria-selected="false" data-tab="auction">拍卖与邮件 <span id="mail-dot" class="dot" hidden>0</span></button>
   <button role="tab" id="tab-box" aria-controls="page-box" aria-selected="false" data-tab="box">珍珠盒</button>
   <button role="tab" id="tab-workshop" aria-controls="page-workshop" aria-selected="false" data-tab="workshop">首饰工坊</button>
+  <button role="tab" id="tab-blackjack" aria-controls="page-blackjack" aria-selected="false" data-tab="blackjack">港口牌桌 / 21 点</button>
   <button role="tab" id="tab-collection" aria-controls="page-collection" aria-selected="false" data-tab="collection">收藏室</button>
  </nav>
  <section id="page-farm" role="tabpanel" aria-labelledby="tab-farm">
@@ -261,6 +284,13 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
    <article class="card body-pad"><h3>配方与配珠</h3><div id="workshop-recipes"></div></article>
    <article class="card body-pad"><h3>首饰集市</h3><p class="muted" id="market-access"></p><div id="market-batch" class="actions"></div><div id="abyss-market" class="abyss-panel" hidden></div><div id="workshop-tray" class="scroll-list"></div></article>
   </div>
+ </section>
+ <section id="page-blackjack" role="tabpanel" aria-labelledby="tab-blackjack" hidden>
+  <article class="card body-pad bj-shell">
+   <div class="section-title"><p class="eyebrow">Harbor Table · Blackjack</p><h2>港口牌桌 / 21 点</h2>
+   <p>仅使用本游戏内虚拟现金，不支持充值、提现或兑换。庄家不足 17 点补牌，软 17 也停牌；A 可算 1 或 11 点，J/Q/K 算 10 点。金额精确至分，不足一分舍去。</p></div>
+   <div id="blackjack-table"></div>
+  </article>
  </section>
  <section id="page-collection" role="tabpanel" aria-labelledby="tab-collection" hidden>
   <article class="card body-pad heirloom-room" aria-labelledby="heirloom-title">
@@ -481,11 +511,131 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
   const themeUnlocked=(n,owned)=>n===0||!!heirloomSets[n-1]?.every(([id])=>owned.includes(id));
   const heirloomChances=Object.freeze([.02,.03,.04,.05]);
   const readHeirlooms=raw=>Array.isArray(raw)?[...new Set(raw.filter(id=>heirloomIds.has(id)))]:[];
+const Blackjack=(()=>{
+  'use strict';
+  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const cards=ranks.flatMap(r=>['S','H','D','C'].map(s=>r+s)),valid=new Set(cards);
+  const multipliers=Object.freeze({blackjack:2.5,win:2,push:1,loss:0});
+  function deck(rng=Math.random){
+    const d=cards.slice();
+    for(let i=d.length-1;i>0;i--){
+      const roll=rng();
+      if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError('Invalid shuffle random value');
+      const j=Math.floor(roll*(i+1));
+      [d[i],d[j]]=[d[j],d[i]];
+    }
+    return d;
+  }
+  function score(hand){
+    if(!Array.isArray(hand)||hand.some(c=>!valid.has(c)))throw new TypeError('Invalid card');
+    let total=0,aces=0;
+    for(const c of hand){
+      const r=c.slice(0,-1);
+      if(r==='A'){aces++;total++;}
+      else total+=Math.min(10,ranks.indexOf(r)+1);
+    }
+    const soft=aces>0&&total+10<=21;
+    if(soft)total+=10;
+    return {total,soft,bust:total>21,natural:hand.length===2&&total===21};
+  }
+  function settle(s,outcome){
+    return {...s,phase:'closed',outcome,payout:multipliers[outcome]};
+  }
+  function deal(shoe=deck()){
+    if(!Array.isArray(shoe)||shoe.length!==52||new Set(shoe).size!==52||shoe.some(c=>!valid.has(c)))throw new TypeError('Expected one standard shuffled deck');
+    const s={deck:shoe.slice(4),player:[shoe[0],shoe[2]],dealer:[shoe[1],shoe[3]],phase:'player',outcome:null,payout:null};
+    const p=score(s.player),d=score(s.dealer);
+    if(p.natural&&d.natural)return settle(s,'push');
+    if(p.natural)return settle(s,'blackjack');
+    if(d.natural)return settle(s,'loss');
+    return s;
+  }
+  function active(s){
+    if(!s||s.phase!=='player'||!Array.isArray(s.deck)||!Array.isArray(s.player)||!Array.isArray(s.dealer)||s.player.length<2||s.dealer.length!==2)return false;
+    const all=[...s.deck,...s.player,...s.dealer];
+    return all.length===52&&new Set(all).size===52&&all.every(c=>valid.has(c))&&!score(s.player).bust&&!score(s.player).natural&&!score(s.dealer).natural;
+  }
+  function stand(s){
+    if(!active(s))return s;
+    const d=s.deck.slice(),dealer=s.dealer.slice();
+    while(score(dealer).total<17)dealer.push(d.shift());
+    const p=score(s.player),h=score(dealer);
+    return settle({...s,deck:d,dealer},h.bust||p.total>h.total?'win':p.total===h.total?'push':'loss');
+  }
+  function hit(s){
+    if(!active(s))return s;
+    const next={...s,deck:s.deck.slice(1),player:[...s.player,s.deck[0]]};
+    const p=score(next.player);
+    return p.bust?settle(next,'loss'):p.total===21?stand(next):next;
+  }
+  return Object.freeze({deck,score,deal,hit,stand,active});
+})();
+  // A hand and its coin movement share the existing single localStorage commit.
+  // Table arithmetic uses cents backed by decimal strings (the global cap exceeds safe integer cents).
+  const BJ_MAX=BigInt(MAX_MONEY)*100n;
+  const bjLimit=n=>n<0n?0n:n>BJ_MAX?BJ_MAX:n;
+  const bjCents=n=>BigInt(Math.max(0,Math.min(MAX_MONEY,n)).toFixed(2).replace('.',''));
+  const bjDollars=n=>Number(n)/100;
+  const bjRead=v=>typeof v==='string'&&/^(0|[1-9]\d{0,17})$/.test(v)&&BigInt(v)<=BJ_MAX;
+  const bjGoals=Object.freeze({bo3:2,roll3:3,roll5:5,roll7:7,endless:7});
+  const bjRatios=Object.freeze({10:10n,50:2n,100:1n});
+  const bjChipRatios=Object.freeze({25:4n,50:2n,100:1n});
+  const bjPay=Object.freeze({loss:0n,push:2n,win:4n,blackjack:5n});
+  function bjHydrate(v){
+    if(!v||!Object.hasOwn(bjGoals,v.mode)||!['bet','hand','next','decision','closed'].includes(v.phase)||
+      !['amount','pot','stake','paid'].every(k=>bjRead(v[k]))||BigInt(v.amount)<=0n||
+      !Number.isSafeInteger(v.wins)||v.wins<0||!Number.isInteger(v.losses)||v.losses<0||v.losses>2)return null;
+    const bo=v.mode==='bo3';
+    if(v.phase==='hand'){
+      if(!Blackjack.active(v.hand)||BigInt(v.stake)<=0n||(!bo&&v.stake!==v.pot))return null;
+      return {...v,hand:{...v.hand,deck:[...v.hand.deck],player:[...v.hand.player],dealer:[...v.hand.dealer]}};
+    }
+    if(v.phase==='bet'&&(!bo||BigInt(v.pot)<=0n)||v.phase==='next'&&(bo||BigInt(v.pot)<=0n)||
+      v.phase==='decision'&&(v.mode!=='endless'||v.wins<7||BigInt(v.pot)<=0n)||v.phase==='closed'&&v.pot!=='0')return null;
+    if(v.hand!==null){
+      if(!v.hand||v.hand.phase!=='closed'||!Object.hasOwn(bjPay,v.hand.outcome))return null;
+      try{
+        if(v.hand.player.length<2||v.hand.dealer.length<2||v.hand.player.length+v.hand.dealer.length>52)return null;
+        Blackjack.score(v.hand.player);Blackjack.score(v.hand.dealer);
+      }catch{return null;}
+      return {...v,hand:{phase:'closed',outcome:v.hand.outcome,player:[...v.hand.player],dealer:[...v.hand.dealer]}};
+    }
+    return v;
+  }
+  function bjUnlock(mode){
+    if(!s.unlocks[1])return false;
+    if(mode==='bo3'||mode==='roll3')return true;
+    if(mode==='roll5')return s.unlocks[2];
+    if(mode==='roll7')return s.unlocks[3];
+    return mode==='endless'&&(s.abyss.millionReached||s.abyss.act!=='shore'||(s.money>=MILLION&&E.coreReady()));
+  }
+  function bjClose(t){
+    const bank=bjCents(s.money), returned=bjLimit(bank+BigInt(t.pot))-bank;
+    s.money=bjDollars(bank+returned);
+    const profit=returned-BigInt(t.amount);
+    if(profit>0n)s.stats.earned=bjDollars(bjLimit(bjCents(s.stats.earned)+profit));
+    t.paid=String(returned);t.pot='0';t.phase='closed';
+  }
+  function bjResolve(t,hand){
+    t.hand=hand;t.phase='hand';
+    if(hand.phase!=='closed')return;
+    // Persist the result but never keep an already-consumed shoe at the table.
+    t.hand={player:hand.player,dealer:hand.dealer,phase:'closed',outcome:hand.outcome};
+    const bo=t.mode==='bo3', amount=bjLimit(BigInt(t.stake)*bjPay[hand.outcome]/2n);
+    if(hand.outcome==='loss')t.losses++;
+    else if(hand.outcome!=='push')t.wins=Math.min(Number.MAX_SAFE_INTEGER,t.wins+1);
+    t.pot=String(bjLimit((bo?BigInt(t.pot):0n)+amount));
+    if(bo){
+      if(t.wins>=2||t.losses>=2||t.pot==='0')bjClose(t);
+      else t.phase='bet';
+    }else if(hand.outcome==='loss'||(t.mode!=='endless'&&t.wins>=bjGoals[t.mode]))bjClose(t);
+    else t.phase=t.mode==='endless'&&t.wins>=7&&hand.outcome!=='push'?'decision':'next';
+  }
   const fresh=()=>({version:4,abyss:abyssDefault(),money:25,origin:0,stock:[3,0,0,0],farm:[1,1,1,1],unlocks:[true,false,false,false],
     tech:Object.fromEntries(tech.map(t=>[t.id,0])),stats:freshStats(),book:freshBook(),box:[],boxLimit:BOX_LIMIT,
     orders:[],jewelry:[],heirlooms:[],heirloomPity:[0,0,0,0],theme:0,workshop:{},bounty:null,artisans:origins.map(artisanDefault),filter:'smart',auction:[],mail:[],autoAuction:false,mute:false,unread:0,
     ponds:[null,null,null,null],pondLicense:false,pondReady:[0,0,0,0],economy:2,settles:[],basketStock:[0,0,0,0],basketDue:0,basketProgress:0,
-    pondCrews:origins.map(crewDefault),serial:0,seed:((Date.now()^Math.random()*0x100000000)>>>0)||27264});
+    blackjack:null,pondCrews:origins.map(crewDefault),serial:0,seed:((Date.now()^Math.random()*0x100000000)>>>0)||27264});
   function activePearl(p){
     return p&&typeof p==='object'&&(typeof p.id==='string'||Number.isFinite(p.id))&&Number.isFinite(p.value)&&p.value>=0
       &&p.size>=4&&p.size<=18&&p.round>=.35&&p.round<=1&&Number.isInteger(p.color)&&p.color>=0&&p.color<9;
@@ -518,6 +668,7 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
     if(s.abyss.act!=='shore'||typeof saved.abyss?.guideHire!=='boolean')s.abyss.guideHire=s.abyss.act!=='shore'||(Array.isArray(saved.farm)&&saved.farm.some(grade=>grade>=2));
     if(!saved.abyss&&(saved.stats?.opened>0||saved.unlocks?.[1]))s.abyss.tutorial=3;
     s.money=cash(saved.money);
+    s.blackjack=bjHydrate(saved.blackjack);
     s.unlocks=origins.map((_,i)=>i===0||saved.unlocks?.[i]===true);
     s.stock=origins.map((_,i)=>int(saved.stock?.[i],0,MAX_STOCK));
     s.farm=origins.map((_,i)=>int(saved.farm?.[i]||1,1,3));
@@ -677,6 +828,50 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
   E.coreReady=()=>s.unlocks[3]&&s.farm[3]===3&&tech.every(t=>level(t.id)===t.costs.length);
   E.actReady=()=>E.coreReady()&&s.abyss.millionBrief&&(s.abyss.millionReached||s.money>=MILLION);
   E.abyssTier=()=>[.2,.4,.6,.8].filter(n=>s.abyss.sales>=TIDE_SALE_LIMIT*n).length;
+  E.bjUnlocked=bjUnlock;
+  E.bjScore=Blackjack.score;
+  E.bjFormat=str=>{
+    const n=BigInt(str), cents=String(n%100n).padStart(2,'0');
+    return '$'+(n/100n).toLocaleString('en-US')+(cents==='00'?'':'.'+cents);
+  };
+  E.bjQuote=(part,chip=false)=>{
+    const table=s.blackjack, ratios=chip?bjChipRatios:bjRatios, ratio=Object.hasOwn(ratios,part)?ratios[part]:null;
+    return ratio?String((chip&&table?BigInt(table.pot):bjCents(s.money))/ratio):'0';
+  };
+  E.bjMove=(verb,a,b)=>{
+    const fail=text=>({ok:false,text});
+    if(!workerWriteAllowed())return fail('存档暂不可写，请刷新至最新存档。牌桌不会改变。');
+    const prior=s.blackjack, oldCash=s.money, oldEarned=s.stats.earned, oldMillion=s.abyss.millionReached;
+    let t=prior?{...prior}:null;
+    const deal=()=>Blackjack.deal(); // Generate and persist the new shoe before exposing a card.
+    if(verb==='join'){
+      if((t&&t.phase!=='closed')||!bjUnlock(a)||!Object.hasOwn(bjRatios,b))return fail('这张桌暂时不能入场。');
+      const funds=bjCents(s.money), amount=funds/bjRatios[b];
+      if(amount<1n)return fail('这档金额不足 $0.01。');
+      const stake=String(amount);
+      t={mode:a,phase:'bet',amount:stake,pot:stake,stake:'0',paid:'0',wins:0,losses:0,hand:null};
+      s.money=bjDollars(funds-amount);
+      if(a!=='bo3'){t.stake=stake;bjResolve(t,deal());}
+    }else if(verb==='bet'&&t?.mode==='bo3'&&t.phase==='bet'&&Object.hasOwn(bjChipRatios,a)){
+      const bet=BigInt(t.pot)/bjChipRatios[a];
+      if(bet<1n)return fail('这档筹码不足 $0.01。');
+      t.stake=String(bet);t.pot=String(BigInt(t.pot)-bet);bjResolve(t,deal());
+    }else if((verb==='hit'||verb==='stand')&&t?.phase==='hand'){
+      const hand=Blackjack[verb](t.hand);
+      if(hand===t.hand)return fail('本手不能继续操作。');
+      bjResolve(t,hand);
+    }else if(verb==='next'&&(t?.phase==='next'||t?.phase==='decision')){
+      t.stake=t.pot;bjResolve(t,deal());
+    }else if(verb==='cashout'&&t?.phase==='decision'&&t.mode==='endless'&&t.wins>=7)bjClose(t);
+    else return fail('本桌当前不能这样操作。');
+    s.blackjack=t;touch();
+    if(!save()){
+      s.blackjack=prior;s.money=oldCash;s.stats.earned=oldEarned;s.abyss.millionReached=oldMillion;
+      return fail('本步未写入存档，已撤销；恢复存档后再试。');
+    }
+    emit({type:'change',action:'blackjack'});
+    return {ok:true};
+  };
   E.abyssDue=()=>abyssActive()?GUIDE_DUES[s.abyss.guidePaid]:undefined;
   E.abyssRites=rites;
   E.abyssPrice=abyssPrice;
@@ -2009,7 +2204,7 @@ const money = (v) => E.formatMoney ? E.formatMoney(v) : "¥" + fmt(v);
 const finite = (v) => Number.isFinite(Number(v));
 const get = (obj, key, fallback) => obj && obj[key] !== undefined ? obj[key] : fallback;
 const maxList = 30;
-const titles = { farm: "产地与包塘", tech: "科技升级", auction: "拍卖与邮件", box: "珍珠盒", workshop: "首饰工坊", collection: "收藏室" };
+const titles = { farm: "产地与包塘", tech: "科技升级", auction: "拍卖与邮件", box: "珍珠盒", workshop: "首饰工坊", blackjack: "港口牌桌 / 21 点", collection: "收藏室" };
 
 let tab = "farm";
 let armedAt = 0, armed = false, nextAttempt = 0;
@@ -2675,6 +2870,153 @@ function renderCollection() {
     ...(best ? [pearlRow(best, node("span", "藏品记录", "tag ok"))] : []));
   addBook($("collection-stats"));
 }
+const blackjackSuits={
+  S:["♠","黑桃","✦"],H:["♥","红桃","♡"],D:["♦","方片","✧"],C:["♣","梅花","❋"]
+};
+function renderBlackjackCards(cards,{hidden=false,pollution=0,animateFrom=Infinity}={}){
+  const frag=document.createDocumentFragment();
+  for(const [i,card] of (cards||[]).entries()){
+    const rawSuit=String(card?.suit??"").toUpperCase();
+    const key=({SPADES:"S",SPADE:"S",HEARTS:"H",HEART:"H",DIAMONDS:"D",DIAMOND:"D",CLUBS:"C",CLUB:"C","♠":"S","♥":"H","♦":"D","♣":"C"})[rawSuit]||rawSuit;
+    const [suit,label,alt]=Object.hasOwn(blackjackSuits,key)?blackjackSuits[key]:["◇","未知花色","◇"];
+    const rawRank=String(card?.rank??"").toUpperCase();
+    const rank=({ACE:"A",JACK:"J",QUEEN:"Q",KING:"K","1":"A","11":"J","12":"Q","13":"K"})[rawRank]||rawRank;
+    const concealed=(hidden&&i===1)||card?.hidden===true||card==null;
+    const tide=Number(pollution)>0;
+    const el=document.createElement("span");
+    el.className="bj-card"+(concealed?" bj-card--hidden":key==="H"||key==="D"?" bj-card--red":"")+(tide?" bj-card--tide":"")+(i>=animateFrom?" bj-card--dealt":"");
+    if(i>=animateFrom)el.style.setProperty("--bj-delay",Math.min(180,(i-animateFrom)*55)+"ms");
+    el.setAttribute("role","img");
+    el.setAttribute("aria-label",concealed?"庄家暗牌":label+" "+rank);
+    function part(kind,content){
+      const span=document.createElement("span");span.className=kind;span.setAttribute("aria-hidden","true");span.textContent=content;return span;
+    }
+    if(!concealed){
+      for(const far of [false,true]){
+        const corner=part("bj-card__corner"+(far?" bj-card__corner--far":""),"");
+        corner.append(part("",rank),part("",suit));el.append(corner);
+      }
+    }
+    el.append(part("bj-card__pip",concealed?"◈":tide?alt:suit));frag.append(el);
+  }
+  return frag;
+}
+let bjMode="bo3", bjPart=null, bjDisplay=null, bjPriorHand=null, bjMessage="";
+const bjModes={
+  bo3:["三局两胜 · 筹码桌","率先赢 2 手离桌。先输 2 手或筹码见底，就结算剩余筹码。","解锁日本宇和岛 Akoya"],
+  roll3:["3 单滚球","连赢 3 单才能兑现。每一单自动押上全部滚球池，输一单清空。","解锁日本宇和岛 Akoya"],
+  roll5:["5 单滚球","连赢 5 单才能兑现。每一单自动押上全部滚球池，输一单清空。","解锁澳洲南洋"],
+  roll7:["7 单滚球","连赢 7 单才能兑现。每一单自动押上全部滚球池，输一单清空。","解锁大溪地"],
+  endless:["百万富翁 · 无尽滚球","连赢 7 单后，每次赢牌都可兑现或继续。输一单清空。","达成百万富翁里程碑"],
+};
+function renderBlackjack(){
+  const host=$("blackjack-table"), t=E.s.blackjack, active=t&&t.phase!=="closed", ready=E.bjUnlocked("bo3");
+  const tier=E.s.abyss.bought?E.abyssTier():0;
+  const memo=[t,E.s.money,tier,bjMode,bjPart,bjMessage,...Object.keys(bjModes).map(E.bjUnlocked)];
+  if(bjDisplay&&memo.every((v,i)=>v===bjDisplay[i]))return;
+  bjDisplay=memo;
+  const focus=host.contains(document.activeElement)?document.activeElement.dataset:null;
+  const elements=[];
+  if(!ready){
+    elements.push(node("p","解锁第 2 养殖场「日本宇和岛 Akoya」后开放。","bj-lock"));
+  }else{
+    if(active){
+      const heading=node("div",undefined,"bj-head");
+      heading.append(node("h3",bjModes[t.mode][0]),node("p",t.mode==="bo3"?
+        "赢 "+t.wins+" · 输 "+t.losses+" · 率先赢 2 手":"连赢 "+t.wins+" / "+(t.mode==="endless"?(t.wins>=7?"无尽":"7"):t.mode.slice(4))));
+      elements.push(heading);
+    }
+    if(t){
+      const status=node("div",undefined,"bj-stats");
+      status.append(
+        metric("现金（桌外）",E.bjFormat(E.bjQuote("100"))),
+        metric(t.phase==="closed"?"本轮兑回":t.mode==="bo3"?"可用筹码":"滚球池",E.bjFormat(t.phase==="closed"?t.paid:t.pot)),
+        metric(t.phase==="hand"?"本手已押":"上手押注",E.bjFormat(t.stake))
+      );
+      elements.push(status);
+      if(t.hand){
+        const h=t.hand, revealing=h.phase==="closed", last=bjPriorHand;
+        const sameRound=last&&last.player[0]===h.player[0]&&last.player[1]===h.player[1]&&last.dealer[0]===h.dealer[0]&&last.dealer[1]===h.dealer[1];
+        const felt=node("div",undefined,"bj-felt");
+        for(const [side,title,hidden] of [[h.dealer,"庄家",!revealing],[h.player,"你",false]]){
+          const holder=node("section",undefined,"bj-side"), score=E.bjScore(hidden?side.slice(0,1):side);
+          const label=title+" · "+(hidden?"明牌 ":"")+score.total+(score.natural?" · 天胡黑杰克":"")+(score.bust?" · 爆牌":"");
+          const name=node("h4",label,score.natural?"bj-natural":"");
+          const cards=node("div",undefined,"bj-hand");
+          const prior=title==="庄家"?last?.dealer:last?.player;
+          const animateFrom=!sameRound?0:title==="庄家"&&revealing&&last.phase==="player"?1:prior.length;
+          cards.append(renderBlackjackCards(side.map(c=>({rank:c.slice(0,-1),suit:c.slice(-1)})),{hidden,pollution:tier,animateFrom}));
+          holder.append(name,cards);felt.append(holder);
+        }
+        elements.push(felt);
+        const notes={
+          blackjack:"天胡黑杰克！盈利按 3:2 结算（另返本金）。",
+          win:"赢下这手！盈利按 1:1 结算（另返本金）。",
+          push:"平局（Push）。退回本手押注，不计输赢；重开本手。",
+          loss:t.mode==="bo3"?"输掉这手。":"输掉这单，本轮滚球池清空。",
+        };
+        if(revealing)elements.push(node("p",notes[h.outcome],h.outcome==="blackjack"?"bj-note bj-natural":"bj-note"));
+      }
+      if(t.phase==="closed"){
+        elements.push(node("p","本轮结束 · "+(t.mode==="bo3"?"赢 "+t.wins+" 手，输 "+t.losses+" 手。":"连赢 "+t.wins+" 单。")+" 已兑回 "+E.bjFormat(t.paid)+"。","bj-note"));
+      }
+      bjPriorHand=t.hand;
+    }else bjPriorHand=null;
+
+    const controls=node("div",undefined,"actions bj-actions");
+    const bjButton=(text,verb,key,disabled=false,cls="secondary")=>button(text,"bj-"+verb,key,disabled,cls);
+    if(!active){
+      const chooser=node("div",undefined,"bj-modes");
+      for(const [mode,[name,,need]] of Object.entries(bjModes)){
+        const open=E.bjUnlocked(mode), item=bjButton(open?name:name+" · 未解锁","mode",mode,!open);
+        item.setAttribute("aria-pressed",String(bjMode===mode));
+        const slot=node("div",undefined,"bj-mode");slot.append(item);
+        if(!open)slot.append(node("small",need));
+        chooser.append(slot);
+      }
+      elements.push(chooser,node("p",bjModes[bjMode][1],"muted"));
+      const input=node("div",undefined,"actions bj-actions");
+      for(const [part,label] of [["10","1/10"],["50","1/2"],["100","全部"]]){
+        const amount=E.bjQuote(part), selected=bjPart===part;
+        const pick=bjButton(label+" · "+E.bjFormat(amount),"choose",part,amount==="0");
+        pick.setAttribute("aria-pressed",String(selected));
+        input.append(pick);
+      }
+      elements.push(input);
+      controls.append(bjButton(bjMode==="bo3"?"确认带入筹码":"确认开滚","join",undefined,!bjPart||E.bjQuote(bjPart)==="0","primary"));
+    }else if(t.phase==="bet"){
+      for(const [part,label] of [["25","押 1/4"],["50","押 1/2"],["100","全部押上"]]){
+        const amount=E.bjQuote(part,true);
+        controls.append(bjButton(label+" · "+E.bjFormat(amount),"bet",part,amount==="0"));
+      }
+      elements.push(node("p","本桌不能补码。每手只可使用桌上的筹码。","muted"));
+    }else if(t.phase==="hand"){
+      controls.append(bjButton("要牌","hit",undefined,false,"primary"),bjButton("停牌","stand"));
+    }else if(t.phase==="next"){
+      controls.append(bjButton(t.hand?.outcome==="push"?"重开本手 · 全池押注":"发下一单 · 已全池锁注","next",undefined,false,"primary"));
+    }else if(t.phase==="decision"){
+      controls.append(bjButton("见好就收离场（全额入账）","cashout",undefined,false,"primary"),bjButton("继续滚球翻倍","next"));
+    }
+    elements.push(controls);
+    const quotes=["手里的牌，由你决定。","你的暗牌……已经在等了。","海风也记得你停牌的声音。","桌下的手，会替我数牌。","先别翻。它已经看见了。"];
+    elements.push(node("p","荷官：「"+quotes[tier]+"」","bj-dealer-quote"));
+  }
+  if(bjMessage)elements.push(node("p",bjMessage,"bj-lock"));
+  host.replaceChildren(...elements);
+  if(focus)for(const control of host.querySelectorAll("button:not(:disabled)"))
+    if(control.dataset.action===focus.action&&control.dataset.key===focus.key){control.focus({preventScroll:true});break;}
+}
+function blackjackClick(verb,key){
+  bjMessage="";
+  if(verb==="mode"){if(E.bjUnlocked(key)){bjMode=key;bjPart=null;}}
+  else if(verb==="choose"){bjPart=key;}
+  else{
+    const r=verb==="join"?E.bjMove(verb,bjMode,bjPart):E.bjMove(verb,key);
+    if(!r.ok){bjMessage=r.text;localNotice(r.text,false);}
+    else if(verb==="join")bjPart=null;
+  }
+  renderHud();renderBlackjack();abyssRender();
+}
 function renderTab() {
   if (tab === "farm") renderFarm();
   else if (tab === "tech") renderTech();
@@ -2682,6 +3024,7 @@ function renderTab() {
   else if (tab === "box") renderBox();
   else if (tab === "workshop") renderWorkshop();
   else if (tab === "collection") renderCollection();
+  else if (tab === "blackjack") renderBlackjack();
   abyssRender();
 }
 function paintQte(now = beat()) {
@@ -2800,6 +3143,7 @@ document.addEventListener("click", event => {
   if (btn.dataset.tab) { thisTab(btn.dataset.tab); return; }
   const verb = btn.dataset.action, key = btn.dataset.key;
   if (!verb) return;
+  if(verb.startsWith("bj-")){blackjackClick(verb.slice(3),key);return;}
   if(verb.startsWith("abyss-")){abyssClick(verb.slice(6),key);return;}
   let success = true;
   const now = beat();
@@ -3109,7 +3453,7 @@ function abyssRender(){
     lastTide=tier;document.body.dataset.tide=tier;
     document.querySelector(".brand").classList.toggle("abyss-brand-on",brand);
     $("abyss-favicon").href="data:image/svg+xml,"+encodeURIComponent(svgIcon(brand));
-    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.2");
+    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.3");
     if(!tier)clearSignals();
   }
   // Never redraw the tutorial illustration mid-animation.
