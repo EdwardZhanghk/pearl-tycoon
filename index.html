@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.3.1</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.4</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#081920;--panel:#102831;--deep:#091c25;--line:#2c5155;--text:#f3f1df;--muted:#b1c7c7;--gold:#ffda8c;--mint:#83e2cc;--pink:#ff9b95;--shadow:#021014af;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -11,6 +11,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 button:disabled{cursor:not-allowed;opacity:.55}
 .console nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .console nav button{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.todo-badge{position:absolute;inset:2px 3px auto auto;width:7px;height:7px;border-radius:50%;background:#ff7784;box-shadow:0 0 0 1px #140e16;pointer-events:none}
+#abyss-contact{position:relative}
 .quick-bar{display:flex;align-items:center;gap:8px;padding:9px 15px;background:#182e30;border-bottom:1px solid var(--line)}
 .quick-bar span{font-size:.81rem;color:var(--gold);flex:1 1 80px}
 .quick-bar button{padding-inline:9px;font-size:.78rem}
@@ -205,9 +207,9 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.3.1 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.4 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
- <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" id="abyss-contact" data-action="abyss-contact" hidden>找守潮人</button><button type="button" class="quiet" id="abyss-ending" data-action="abyss-ending" hidden>周目结局</button><button type="button" class="quiet" data-action="reset">重置</button></div>
+ <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" id="abyss-contact" data-action="abyss-contact" hidden>找守潮人<span id="shorekeeper-badge" class="todo-badge" aria-hidden="true" hidden></span></button><button type="button" class="quiet" id="abyss-ending" data-action="abyss-ending" hidden>周目结局</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
 <div class="abyss-panel" role="status" id="abyss-notice" hidden></div><main class="play-grid">
 <section class="stage" aria-label="手动工作台">
@@ -236,12 +238,12 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
  <nav role="tablist" aria-label="游戏页面">
   <button role="tab" id="tab-farm" aria-controls="page-farm" aria-selected="true" data-tab="farm">产地与包塘</button>
   <button role="tab" id="tab-tech" aria-controls="page-tech" aria-selected="false" data-tab="tech">科技升级</button>
-  <button role="tab" id="tab-workers" aria-controls="page-workers" aria-selected="false" data-tab="workers">养殖场人事</button>
+  <button role="tab" id="tab-workers" aria-controls="page-workers" aria-selected="false" data-tab="workers">养殖场人事<span id="workers-badge" class="todo-badge" aria-hidden="true" hidden></span></button>
   <button role="tab" id="tab-auction" aria-controls="page-auction" aria-selected="false" data-tab="auction">拍卖与邮件 <span id="mail-dot" class="dot" hidden>0</span></button>
-  <button role="tab" id="tab-box" aria-controls="page-box" aria-selected="false" data-tab="box">珍珠盒</button>
+  <button role="tab" id="tab-box" aria-controls="page-box" aria-selected="false" data-tab="box">珍珠盒<span id="box-badge" class="todo-badge" aria-hidden="true" hidden></span></button>
   <button role="tab" id="tab-workshop" aria-controls="page-workshop" aria-selected="false" data-tab="workshop">首饰工坊</button>
   <button role="tab" id="tab-blackjack" aria-controls="page-blackjack" aria-selected="false" data-tab="blackjack">港口牌桌 / 21 点</button>
-  <button role="tab" id="tab-collection" aria-controls="page-collection" aria-selected="false" data-tab="collection">收藏室</button>
+  <button role="tab" id="tab-collection" aria-controls="page-collection" aria-selected="false" data-tab="collection">收藏室<span id="collection-badge" class="todo-badge" aria-hidden="true" hidden></span></button>
  </nav>
  <section id="page-farm" role="tabpanel" aria-labelledby="tab-farm">
   <div class="page-grid">
@@ -399,7 +401,7 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
   const rites=[
     {name:'银质储匣',cost:3,desc:'盐封把吞食间隔从 32 秒拉长到 80 秒。'},
     {name:'更多的饵料',cost:4,desc:'怪异贝壳的自然出现率由约 0.9% 提升至 1.5%。'},
-    {name:'感谢配合',cost:6,desc:'异常珠与异常首饰献给引导员时，额外获得 1 枚秘仪印记。'},
+    {name:'感谢配合',cost:6,desc:'每批 3 颗异常裸珠、每件异常首饰的兑换奖励各加 1 枚秘仪印记；怪异贝壳不变。'},
     {name:'真的结束了吗？',cost:8,desc:'当最后一枚印记丢入井口，所有异象退去。（需要特殊道具"活着的触手"）'},
   ];
   const TIDE_SALE_LIMIT=3000000,GUIDE_DUES=[500000,800000,2000000],GUIDE_WAIT=180000;
@@ -485,8 +487,9 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
       else if(a.eatAt<=clock){
         a.eatAt=clock+gap;changed=true;
         // Remove an actual loose, normal pearl, cheapest first; never touch reserved orders.
-        if(s.box.length){
-          let n=0;for(let i=1;i<s.box.length;i++){if(s.box[i].value<s.box[n].value)n=i;}
+        let n=-1;
+        for(let i=0;i<s.box.length;i++)if(!s.box[i].special&&(n<0||s.box[i].value<s.box[n].value))n=i;
+        if(n>=0){
           const [eaten]=s.box.splice(n,1),bonus=cash(eaten.value*2);
           target.fed=feedBonus(target.fed+bonus);
           if(target.kind==='pearl')target.ref=feedBonus(target.ref+bonus);
@@ -637,7 +640,7 @@ const Blackjack=(()=>{
   }
   const fresh=()=>({version:4,abyss:abyssDefault(),money:25,origin:0,stock:[3,0,0,0],farm:[1,1,1,1],unlocks:[true,false,false,false],
     tech:Object.fromEntries(tech.map(t=>[t.id,0])),stats:freshStats(),book:freshBook(),box:[],boxLimit:BOX_LIMIT,
-    orders:[],jewelry:[],heirlooms:[],heirloomPity:[0,0,0,0],theme:0,workshop:{},bounty:null,artisans:origins.map(artisanDefault),filter:'smart',auction:[],mail:[],autoAuction:false,mute:false,unread:0,
+    orders:[],jewelry:[],heirlooms:[],heirloomsSeen:[],workerGuideSeen:false,heirloomPity:[0,0,0,0],theme:0,workshop:{},bounty:null,artisans:origins.map(artisanDefault),filter:'smart',auction:[],mail:[],autoAuction:false,mute:false,unread:0,
     ponds:[null,null,null,null],pondLicense:false,pondReady:[0,0,0,0],economy:2,settles:[],basketStock:[0,0,0,0],basketDue:0,basketProgress:0,
     blackjack:null,pondCrews:origins.map(crewDefault),serial:0,seed:((Date.now()^Math.random()*0x100000000)>>>0)||27264});
   function activePearl(p){
@@ -664,12 +667,14 @@ const Blackjack=(()=>{
     if(!saved||![1,2,3,4].includes(saved.version))return fallback;
     const old=saved.version===1, s={...fallback,...saved,version:4};
     s.heirlooms=readHeirlooms(saved.heirlooms);
+    s.heirloomsSeen=Array.isArray(saved.heirloomsSeen)?readHeirlooms(saved.heirloomsSeen).filter(id=>s.heirlooms.includes(id)):[...s.heirlooms];
     s.heirloomPity=heirloomSets.map((_,i)=>themeUnlocked(i+1,s.heirlooms)?0:int(saved.heirloomPity?.[i],0,2000));
     s.theme=Number.isInteger(saved.theme)&&themeUnlocked(saved.theme,s.heirlooms)?saved.theme:0;
     s.abyss=readAbyss(saved.abyss);
     // Do not replay introductory milestones that were already passed in V3.0.
     if(s.abyss.act!=='shore'||typeof saved.abyss?.guideBox!=='boolean')s.abyss.guideBox=s.abyss.act!=='shore'||saved.stats?.opened>=5;
     if(s.abyss.act!=='shore'||typeof saved.abyss?.guideHire!=='boolean')s.abyss.guideHire=s.abyss.act!=='shore'||(Array.isArray(saved.farm)&&saved.farm.some(grade=>grade>=2));
+    s.workerGuideSeen=typeof saved.workerGuideSeen==='boolean'?saved.workerGuideSeen:s.abyss.guideHire;
     if(!saved.abyss&&(saved.stats?.opened>0||saved.unlocks?.[1]))s.abyss.tutorial=3;
     s.money=cash(saved.money);
     s.blackjack=bjHydrate(saved.blackjack);
@@ -880,10 +885,23 @@ const Blackjack=(()=>{
   E.abyssRites=rites;
   E.abyssPrice=abyssPrice;
   E.abyssContract=abyssContract;
+  E.abyssShellReady=()=>abyssActive()&&s.abyss.strange.length>0&&
+    (!s.abyss.tool||s.abyss.goods.length<60||s.abyss.strange.length>=5);
+  function abyssCraftQuote(item){
+    const tier=int(s.workshop.level,0,4);
+    if(!tier||item?.kind!=='pearl')return null;
+    const artisan=s.artisans[tier-1], appraisal=artisan.hired?.05*artisan.skills.value:0;
+    // Workshop and origin lift the original appraisal; consumed pearls keep exactly their own premium.
+    const base=Math.max(0,item.ref-item.fed);
+    const ref=feedBonus(base*[1.55,2.8,5,11][tier-1]*[1,1.08,1.7,3][item.origin]*(1+appraisal)+item.fed);
+    return {ref,fee:cash(ref*.10),tier};
+  }
+  E.abyssCraftQuote=abyssCraftQuote;
+  E.abyssFoodCount=()=>Math.min(10,s.box.reduce((n,p)=>n+Number(!p.special),0));
   E.abyssAction=(verb,key)=>{
     if(!workerWriteAllowed())return {ok:false,text:'存档暂不可写。请从最新窗口继续。'};
     const a=s.abyss;touch();
-    let text='';
+    let text='',undo=null;
     if(verb==='tutorial'){
       if(a.act!=='shore'||a.tutorial>=3)return {ok:false};
       a.tutorial++;
@@ -918,6 +936,25 @@ const Blackjack=(()=>{
           a.guideNext=clock+GUIDE_WAIT;
           text='他收下钱没有多说，过阵子再来看看';
         }
+      }else if(verb==='feed-shell'||verb==='feed-pearl'){
+        const keyText=String(key??'');
+        if(!/^\d+$/.test(keyText))return {ok:false};
+        const index=Number(keyText);
+        const target=verb==='feed-shell'?a.strange[index]:a.goods.find(x=>x.id===index&&x.kind==='pearl');
+        if(!target)return {ok:false,text:'没有找到可投喂的异常物品。'};
+        // The loose-pearl box is separate from jewelry, unmatched auction stock, and the collection.
+        const food=s.box.filter(p=>!p.special).sort((p,q)=>p.value-q.value).slice(0,10);
+        if(!food.length)return {ok:false,text:'珠盒里没有可投喂的普通珠。'};
+        const bonus=cash(food.reduce((sum,p)=>sum+p.value,0)*2);
+        const room=MAX_MONEY-(target.kind==='pearl'?target.ref:target.fed);
+        if(bonus>room)return {ok:false,text:'本次增幅将超过存档数值保护范围，未消耗珠子。'};
+        const box=s.box,oldFed=target.fed,oldRef=target.ref;
+        undo=()=>{s.box=box;target.fed=oldFed;if(target.kind==='pearl')target.ref=oldRef;};
+        const used=new Set(food);
+        s.box=box.filter(p=>!used.has(p));
+        target.fed=feedBonus(target.fed+bonus);
+        if(target.kind==='pearl')target.ref=feedBonus(target.ref+bonus);
+        text='已投喂 '+food.length+' 颗普通珠，吞食增幅 +'+E.formatMoney(bonus)+'。';
       }else if(verb==='open'||verb==='trade'){
         const count=verb==='trade'&&a.tool?5:1;
         if(a.strange.length<count)return {ok:false,text:count===5?'需要 5 只怪异的贝壳。':'暂时没有怪异的贝壳。'};
@@ -929,7 +966,7 @@ const Blackjack=(()=>{
           else{a.marks++;text='提交5枚怪异贝壳换得 1 枚秘仪印记。';}
         }else{
           const sample=[[8,.77,0],[9,.81,3],[11,.86,5],[12,.87,6]][i];
-          const ref=feedBonus(Math.max(1,E.pearlRetail({value:E.value(i,...sample)}))+fed);
+          const ref=feedBonus(Math.max(1,E.pearlRetail({value:E.value(i,...sample)})*[1,1.2,1.6,2][i])+fed);
           a.goods.push({id:E.nextId(),kind:'pearl',origin:i,ref,fed});
           text='撬出一颗异常珍珠。它的美丽让你头晕目眩。';
         }
@@ -942,14 +979,20 @@ const Blackjack=(()=>{
         const pos=a.goods.findIndex(x=>String(x.id)===String(key));if(pos<0)return {ok:false};
         const item=a.goods[pos];
         if(verb==='craft'){
-          if(item.kind!=='pearl'||s.workshop.level<1)return {ok:false};
-          const ref=feedBonus(Math.min(12500,(item.ref-item.fed)*1.55*(1+(s.artisans[0].hired?.05*s.artisans[0].skills.value:0)))+item.fed);
-          const fee=cash(ref*.10);
-          if(!debit(fee))return {ok:false,text:'金币不足，无法支付加工费。'};
-          a.goods[pos]={...item,ref,kind:'jewel'};text='已制成异常首饰，可以在首饰集市交易。';
+          const quote=abyssCraftQuote(item);if(!quote)return {ok:false,text:'请先解锁首饰工坊。'};
+          const cashBefore=s.money;
+          if(!debit(quote.fee))return {ok:false,text:'金币不足，无法支付加工费。'};
+          undo=()=>{s.money=cashBefore;a.goods[pos]=item;};
+          a.goods[pos]={...item,ref:quote.ref,kind:'jewel'};text='已制成异常首饰，可以在首饰集市交易。';
         }else if(verb==='offer'){
-          a.goods.splice(pos,1);const marks=(item.kind==='jewel'?3:2)+(a.rite>=3?1:0);
-          a.marks+=marks;text='引导员收下异常物品，交给你 '+marks+' 枚秘仪印记。';
+          const group=item.kind==='pearl'?[item,...a.goods.filter(x=>x.kind==='pearl'&&x!==item).slice(0,2)]:[item];
+          if(item.kind==='pearl'&&group.length<3)return {ok:false,text:'每批需要 3 颗异常裸珠。'};
+          const prevGoods=a.goods,prevMarks=a.marks, marks=1+(a.rite>=3?1:0);
+          if(prevMarks+marks>99999)return {ok:false,text:'印记已达存档上限。'};
+          undo=()=>{a.goods=prevGoods;a.marks=prevMarks;};
+          const given=new Set(group);
+          a.goods=prevGoods.filter(x=>!given.has(x));a.marks+=marks;
+          text=(item.kind==='pearl'?'已交付 3 颗异常裸珠':'已交付 1 件异常首饰')+'，换得 '+marks+' 枚秘仪印记。';
         }else if(verb==='market'){
           a.goods.splice(pos,1);const pay=credit(abyssPrice(item,'market'));
           text='集市成交 · '+E.formatMoney(pay)+' 已到账。';
@@ -969,6 +1012,17 @@ const Blackjack=(()=>{
           }
         }else return {ok:false};
       }
+    }
+    if(undo){
+      const last=a.last,noticeId=a.noticeId;
+      if(text){a.last=text;a.noticeId++;}
+      if(!save()){
+        undo();a.last=last;a.noticeId=noticeId;
+        return {ok:false,text:'存档未能写入，本次操作已撤销。'};
+      }
+      if(text)emit({type:'abyss-notice',text});
+      emit({type:'change',action:'abyss'});
+      return {ok:true,text};
     }
     if(text&&a.act!=='lost')abyssNotice(text);
     return {ok:abyssUpdate(),text};
@@ -1522,7 +1576,8 @@ const Blackjack=(()=>{
   E.reset=(next)=>{
     const heirlooms=next?readHeirlooms(s.heirlooms):[];
     const theme=next&&themeUnlocked(s.theme,heirlooms)?s.theme:0;
-    s=fresh();s.heirlooms=heirlooms;s.theme=theme;
+    const seen=next?readHeirlooms(s.heirloomsSeen).filter(id=>heirlooms.includes(id)):[];
+    s=fresh();s.heirlooms=heirlooms;s.heirloomsSeen=seen;s.theme=theme;
     if(next){s.abyss.round=next.round;s.abyss.badges=next.badges;s.mute=next.mute;}clock=Date.now();lastFlush=clock;checkpointAt=clock+60000;
     attachWaiting();
     const ok=save();
@@ -1700,6 +1755,16 @@ const Blackjack=(()=>{
       return {id:order.id,key:order.key,name:t.name,title:t.name,description:order.count+' 颗 · '+t.label,
         requirements:[{label:t.label,count:order.count}],reward:matched.ok?matched.value:0,
         multiplier:t.mult,matched,canDeliver:matched.ok};
+    });
+  };
+  E.hasReadyOrder=()=>{
+    const s=initialize();
+    if(!s.box.length)return false;
+    const pool=vault();
+    return s.orders.some(order=>{
+      const test=templateById[order.key].test;
+      let count=0;
+      return pool.some(p=>test(p)&&++count===order.count);
     });
   };
   E.matchOrder = id=>matchOrder(initialize().orders.find(o=>o.id===id),vault());
@@ -3020,6 +3085,37 @@ function blackjackClick(verb,key){
   }
   renderHud();renderBlackjack();abyssRender();
 }
+function workerGuidePending(s){
+  const a=s.abyss;
+  return a.act==="shore"&&a.tutorial>=3&&(a.guideBox||s.stats.opened<5)&&!s.workerGuideSeen&&s.farm.some(lv=>lv>=2);
+}
+function setTodoBadge(id,description){
+  const badge=$(id);
+  badge.hidden=!description;
+  if(description)badge.parentElement.setAttribute("aria-description",description);
+  else badge.parentElement.removeAttribute("aria-description");
+}
+function renderTodoBadges(){
+  const s=E.s,a=s.abyss,guide=workerGuidePending(s);
+  const seen=s.heirloomsSeen;
+  let newHeirloom=s.heirlooms.some(id=>!seen.includes(id));
+  if(tab==="collection"&&newHeirloom){
+    s.heirloomsSeen=[...s.heirlooms];
+    if(E.save())newHeirloom=false;
+    else s.heirloomsSeen=seen;
+  }
+  if(tab==="workers"&&guide){
+    s.workerGuideSeen=true;
+    if(!E.save())s.workerGuideSeen=false;
+  }
+  const trash=s.pondCrews.some((c,i)=>s.unlocks[i]&&c.trash.length>0);
+  const due=E.abyssDue(),payable=due>0&&a.guideNext<=E.now()&&s.money>=due;
+  const shell=E.abyssShellReady();
+  setTodoBadge("box-badge",E.hasReadyOrder()?"有收购单可一键交付":"");
+  setTodoBadge("workers-badge",[trash?"待清篮有碎珠":"",guide&&tab!=="workers"?"可以雇佣工人":""].filter(Boolean).join("；"));
+  setTodoBadge("collection-badge",newHeirloom?"有新珍品或主题皮肤":"");
+  setTodoBadge("shorekeeper-badge",a.act==="deep"?[payable?"守潮人收款已就绪":"",shell?"有怪异贝壳可处理":""].filter(Boolean).join("；"):"");
+}
 function renderTab() {
   if (tab === "farm") renderFarm();
   else if (tab === "tech") renderTech();
@@ -3030,6 +3126,7 @@ function renderTab() {
   else if (tab === "collection") renderCollection();
   else if (tab === "blackjack") renderBlackjack();
   abyssRender();
+  renderTodoBadges();
 }
 function paintQte(now = beat()) {
   const lv = tool(), disabled = stockNow() <= 0;
@@ -3435,11 +3532,17 @@ function anomalyActions(item,channel){
   const box=node("div",undefined,"actions");
   if(channel==="box"||channel==="market"){
     box.append(abyssBtn("集市卖出 · "+money(E.abyssPrice(item,"market")),"market",item.id));
-    if(item.kind==="pearl")box.append(abyssBtn("加工异常首饰","craft",item.id));
+    if(item.kind==="pearl"){
+      const q=E.abyssCraftQuote(item);
+      box.append(abyssBtn(q?"加工异常首饰 · "+money(q.fee):"加工异常首饰（需解锁工坊）","craft",item.id,!q||E.s.money<q.fee));
+      if(q)box.append(node("span","成品参考价 "+money(q.ref),"muted"));
+      box.append(abyssBtn("投喂 10 颗普通珠","feed-pearl",item.id,!E.abyssFoodCount()));
+    }
   }else if(channel==="auction"){
     const match=E.abyssContract()?.kind===item.kind;
     box.append(abyssBtn((match?"悬赏秒拍 · ":"快速挂拍 · ")+money(E.abyssPrice(item,match?"bounty":"auction")),"auction",item.id,!match&&!E.auctionSlotsFree()));
-  }else box.append(abyssBtn("交给引导员","offer",item.id));
+  }else if(item.kind==="pearl")box.append(abyssBtn("投喂 10 颗普通珠","feed-pearl",item.id,!E.abyssFoodCount()));
+  else box.append(abyssBtn("交 1 件换 "+(E.s.abyss.rite>=3?2:1)+" 枚印记","offer",item.id));
   return box;
 }
 function anomalyRow(item,right,caption){
@@ -3457,7 +3560,7 @@ function abyssRender(){
     lastTide=tier;document.body.dataset.tide=tier;
     document.querySelector(".brand").classList.toggle("abyss-brand-on",brand);
     $("abyss-favicon").href="data:image/svg+xml,"+encodeURIComponent(svgIcon(brand));
-    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.3.1");
+    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.4");
     if(!tier)clearSignals();
   }
   // Never redraw the tutorial illustration mid-animation.
@@ -3477,14 +3580,26 @@ function abyssRender(){
       if(a.tentacle)els.push(row("活着的触手","守潮人给你的东西。",node("span","已持有","tag ok")));
       else if(left){const t=node("span",remaining(a.guideNext),"tag");t.dataset.due=a.guideNext;els.push(row("守潮人暂不说话","他收下钱没有多说，过阵子再来看看",t));}
       else if(due)els.push(row("守潮人伸出了手","「给我 "+money(due)+"。」",abyssBtn("交付 "+money(due),"guide-pay",null,E.s.money<due,"primary")));
-      const fed=a.strange.filter(x=>x.fed).map(x=>"第 "+(a.strange.indexOf(x)+1)+" 只 +"+money(x.fed));
-      const stock=row("怪异的贝壳 · "+a.strange.length+" 只",(a.strange.length>=3?"珠盒里传出了细微的声音。":"四个产区都有机会捞到，你从没见过的稀有珍珠。")+(fed.length?" 已吞食增幅："+fed.join("、"):""),node("span","大家都很喜欢稀有珍珠，不是吗？","tag"));
+      const stock=row("怪异的贝壳 · "+a.strange.length+" 只",(a.strange.length>=3?"珠盒里传出了细微的声音。":"四个产区都有机会捞到，你从没见过的稀有珍珠。"),node("span","大家都很喜欢稀有珍珠，不是吗？","tag"));
       stock.firstChild.insertAdjacentHTML("afterbegin",strangeSVG);
       const controls=node("div",undefined,"actions");
       controls.append(abyssBtn("尝试撬开","open",null,!a.strange.length),abyssBtn(a.tool?"提交 5 只换 1 枚印记":"卖 1 只换银质撬刀","trade",null,a.strange.length<(a.tool?5:1),"primary"));
       els.push(stock,controls);
+      const food=E.abyssFoodCount();
+      if(a.strange.length||a.goods.some(x=>x.kind==="pearl"))
+        els.push(node("p","每次从珠盒估价最低的普通珠起投喂，最多 10 颗；不足 10 颗则全部投喂。每颗以估价两倍计入增幅，珍品不参与。","muted"));
+      for(const [i,item] of a.strange.entries()){
+        els.push(row("第 "+(i+1)+" 只 · "+E.origins[item.origin].short,"已吞食增幅 +"+money(item.fed),
+          abyssBtn("投喂 10 颗普通珠","feed-shell",i,!food)));
+      }
       for(const [i,r] of E.abyssRites.entries())els.push(row(r.name,r.desc,i<a.rite?node("span","已点亮","tag ok"):abyssBtn("需 "+r.cost+" 枚","rite",i,i!==a.rite||a.marks<r.cost||(i===E.abyssRites.length-1&&!a.tentacle))));
-      if(a.goods.length)els.push(node("h3","以物换印记"),...a.goods.map(x=>anomalyRow(x,anomalyActions(x,"guide"))));
+      if(a.goods.length){
+        els.push(node("h3","以物换印记"));
+        const pearls=a.goods.filter(x=>x.kind==="pearl"),reward=a.rite>=3?2:1;
+        if(pearls.length)els.push(row("异常裸珠 · "+pearls.length+" 颗","每批按入匣顺序交付 3 颗。",
+          abyssBtn("提交 3 颗换 "+reward+" 枚印记","offer",pearls[0].id,pearls.length<3,"primary")));
+        els.push(...a.goods.map(x=>anomalyRow(x,anomalyActions(x,"guide"))));
+      }
     }
     chapter.replaceChildren(...els);
   }
