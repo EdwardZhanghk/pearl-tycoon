@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.4</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081920"><title>珍珠大亨 · Pearl Tycoon V3.5</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#081920;--panel:#102831;--deep:#091c25;--line:#2c5155;--text:#f3f1df;--muted:#b1c7c7;--gold:#ffda8c;--mint:#83e2cc;--pink:#ff9b95;--shadow:#021014af;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -202,12 +202,20 @@ button.bounty-match{min-height:44px;max-width:100%;white-space:normal;word-break
 .bj-mode{min-width:0}.bj-mode button{width:100%}.bj-mode small{display:block;margin:3px 5px}
 .bj-actions{margin-block:9px;gap:8px}.bj-actions button,.bj-mode button{min-height:44px;min-width:min(44px,100%);max-width:100%;white-space:normal}
 .bj-shell button[aria-pressed=true]{border-color:#c59859;box-shadow:inset 0 0 0 1px #c59859;font-weight:800}
+
+.bj-fate{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px;margin:10px 0;padding:9px 12px;border:1px solid #ae884a;border-radius:10px;background:linear-gradient(110deg,#292535,#152d35);color:#fdf0d6;font-size:.85rem}
+.bj-fate strong{color:#ffdc94}.bj-fate span{min-width:0;overflow-wrap:anywhere}
+button.bj-fate-button{min-height:44px;background:#4e3420;color:#fff0cd;border:1px solid #bc914d}
+button.bj-fate-button:disabled{opacity:.55}
+.bj-fate--reveal{animation:bj-fate-flip .36s ease-out both;transform-origin:50% 50%}
+@keyframes bj-fate-flip{from{transform:perspective(420px) rotateY(-75deg);opacity:.35}to{transform:perspective(420px) rotateY(0deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.bj-fate--reveal{animation:none}}
 </style>
 <link id="abyss-favicon" rel="icon" type="image/svg+xml">
 </head><body>
 <div class="wrap">
 <header>
- <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.4 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
+ <div class="brand"><i class="mark" aria-hidden="true"></i><svg id="abyss-logo" aria-hidden="true" viewBox="0 0 64 64"></svg><div><p class="eyebrow">Pearl Tycoon · V3.5 <small id="abyss-badge"></small> <small id="million-goal" hidden></small></p><h1>珍珠大亨</h1></div></div>
  <div class="ledger" aria-label="账户总览"><div><small>现金</small><b id="money">$0</b></div><div><small>当前产地库存</small><b id="stock">0</b></div><div><small>珍珠盒</small><b id="pearl-count">0</b></div></div>
  <div class="header-actions"><button type="button" class="quiet" data-action="mute" aria-pressed="false">声音：开</button><button type="button" class="quiet" id="abyss-contact" data-action="abyss-contact" hidden>找守潮人<span id="shorekeeper-badge" class="todo-badge" aria-hidden="true" hidden></span></button><button type="button" class="quiet" id="abyss-ending" data-action="abyss-ending" hidden>周目结局</button><button type="button" class="quiet" data-action="reset">重置</button></div>
 </header>
@@ -523,8 +531,8 @@ const Blackjack=(()=>{
   const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const cards=ranks.flatMap(r=>['S','H','D','C'].map(s=>r+s)),valid=new Set(cards);
   const multipliers=Object.freeze({blackjack:2.5,win:2,push:1,loss:0});
-  function deck(rng=Math.random){
-    const d=cards.slice();
+  function deck(rng=Math.random,extras=[]){
+    const d=[...cards,...extras];
     for(let i=d.length-1;i>0;i--){
       const roll=rng();
       if(!Number.isFinite(roll)||roll<0||roll>=1)throw new RangeError('Invalid shuffle random value');
@@ -549,7 +557,7 @@ const Blackjack=(()=>{
     return {...s,phase:'closed',outcome,payout:multipliers[outcome]};
   }
   function deal(shoe=deck()){
-    if(!Array.isArray(shoe)||shoe.length!==52||new Set(shoe).size!==52||shoe.some(c=>!valid.has(c)))throw new TypeError('Expected one standard shuffled deck');
+    if(!Array.isArray(shoe)||shoe.length<4||shoe.length>135||shoe.some(c=>!valid.has(c)))throw new TypeError('Invalid shuffled shoe');
     const s={deck:shoe.slice(4),player:[shoe[0],shoe[2]],dealer:[shoe[1],shoe[3]],phase:'player',outcome:null,payout:null};
     const p=score(s.player),d=score(s.dealer);
     if(p.natural&&d.natural)return settle(s,'push');
@@ -560,47 +568,79 @@ const Blackjack=(()=>{
   function active(s){
     if(!s||s.phase!=='player'||!Array.isArray(s.deck)||!Array.isArray(s.player)||!Array.isArray(s.dealer)||s.player.length<2||s.dealer.length!==2)return false;
     const all=[...s.deck,...s.player,...s.dealer];
-    return all.length===52&&new Set(all).size===52&&all.every(c=>valid.has(c))&&!score(s.player).bust&&!score(s.player).natural&&!score(s.dealer).natural;
+    return s.deck.length<=132&&s.player.length<=22&&all.every(c=>valid.has(c))&&!score(s.player).bust&&!score(s.player).natural&&!score(s.dealer).natural;
   }
-  function stand(s){
+  function draw(shoe,refill){
+    if(!shoe.length)shoe.push(...refill());
+    return shoe.shift();
+  }
+  function stand(s,refill=deck){
     if(!active(s))return s;
     const d=s.deck.slice(),dealer=s.dealer.slice();
-    while(score(dealer).total<17)dealer.push(d.shift());
+    while(score(dealer).total<17)dealer.push(draw(d,refill));
     const p=score(s.player),h=score(dealer);
     return settle({...s,deck:d,dealer},h.bust||p.total>h.total?'win':p.total===h.total?'push':'loss');
   }
-  function hit(s){
+  function hit(s,refill=deck){
     if(!active(s))return s;
-    const next={...s,deck:s.deck.slice(1),player:[...s.player,s.deck[0]]};
+    const d=s.deck.slice(),card=draw(d,refill);
+    const next={...s,deck:d,player:[...s.player,card]};
     const p=score(next.player);
-    return p.bust?settle(next,'loss'):p.total===21?stand(next):next;
+    return p.bust?settle(next,'loss'):p.total===21?stand(next,refill):next;
   }
-  return Object.freeze({deck,score,deal,hit,stand,active});
+  return Object.freeze({deck,score,deal,hit,stand,active,validCard:c=>valid.has(c)});
 })();
   // A hand and its coin movement share the existing single localStorage commit.
   // Table arithmetic uses cents backed by decimal strings (the global cap exceeds safe integer cents).
   const BJ_MAX=BigInt(MAX_MONEY)*100n;
   const bjLimit=n=>n<0n?0n:n>BJ_MAX?BJ_MAX:n;
   const bjCents=n=>BigInt(Math.max(0,Math.min(MAX_MONEY,n)).toFixed(2).replace('.',''));
-  const bjDollars=n=>Number(n)/100;
+  const bjDollars=n=>Number(String(n/100n)+'.'+String(n%100n).padStart(2,'0'));
   const bjRead=v=>typeof v==='string'&&/^(0|[1-9]\d{0,17})$/.test(v)&&BigInt(v)<=BJ_MAX;
   const bjGoals=Object.freeze({bo3:2,roll3:3,roll5:5,roll7:7,endless:7});
   const bjRatios=Object.freeze({10:10n,50:2n,100:1n});
   const bjChipRatios=Object.freeze({25:4n,50:2n,100:1n});
-  const bjPay=Object.freeze({loss:0n,push:2n,win:4n,blackjack:5n});
+  // Net multipliers in hundredths. Gross payout includes the original stake.
+  const bjFates=Object.freeze({
+    court:{name:'JQK 灌注',ranks:['J','Q','K'],min:4,max:15,tag:'J/Q/K',win:300n,blackjack:350n},
+    standard:{name:'标准牌局',ranks:[],min:0,max:0,tag:'',win:100n,blackjack:150n},
+    low:{name:'2–9 小牌海',ranks:['2','3','4','5','6','7','8','9'],min:10,max:80,tag:'2–9',win:130n,blackjack:195n},
+  });
+  const bjOutcomes=new Set(['loss','push','win','blackjack']);
+  function bjDrawFate(){
+    const ids=Object.keys(bjFates),id=ids[Math.floor(Math.random()*ids.length)],rule=bjFates[id];
+    const count=rule.min+Math.floor(Math.random()*(rule.max-rule.min+1));
+    return {id,extras:Array.from({length:count},()=>rule.ranks[Math.floor(Math.random()*rule.ranks.length)]+'SHDC'[Math.floor(Math.random()*4)])};
+  }
+  function bjFateRead(v){
+    if(!v||!Object.hasOwn(bjFates,v.id)||!Array.isArray(v.extras))return null;
+    const rule=bjFates[v.id];
+    if(v.extras.length<rule.min||v.extras.length>rule.max||
+      v.extras.some(c=>!Blackjack.validCard(c)||!rule.ranks.includes(c.slice(0,-1))))return null;
+    return {id:v.id,extras:[...v.extras]};
+  }
+  function bjReturn(stake,outcome,fate){
+    if(outcome==='loss')return 0n;
+    if(outcome==='push')return stake;
+    const rule=bjFates[fate?.id||'standard'];
+    return bjLimit((stake*(100n+rule[outcome])+(fate?.id==='low'?50n:0n))/100n);
+  }
   function bjHydrate(v){
     if(!v||!Object.hasOwn(bjGoals,v.mode)||!['bet','hand','next','decision','closed'].includes(v.phase)||
       !['amount','pot','stake','paid'].every(k=>bjRead(v[k]))||BigInt(v.amount)<=0n||
       !Number.isSafeInteger(v.wins)||v.wins<0||!Number.isInteger(v.losses)||v.losses<0||v.losses>2)return null;
-    const bo=v.mode==='bo3';
+    const bo=v.mode==='bo3', fate=bjFateRead(v.fate),max=52+(fate?.extras.length||0);
+    if(v.fate!=null&&!fate)return null;
+    if(fate&&v.phase!=='hand'&&(!Array.isArray(v.shoe)||v.shoe.length>max||v.shoe.some(c=>!Blackjack.validCard(c))))return null;
+    v={...v,fate,shoe:fate&&v.phase!=='hand'?[...v.shoe]:null};
     if(v.phase==='hand'){
-      if(!Blackjack.active(v.hand)||BigInt(v.stake)<=0n||(!bo&&v.stake!==v.pot))return null;
+      if(!Blackjack.active(v.hand)||v.hand.deck.length>max||BigInt(v.stake)<=0n||(!bo&&v.stake!==v.pot))return null;
       return {...v,hand:{...v.hand,deck:[...v.hand.deck],player:[...v.hand.player],dealer:[...v.hand.dealer]}};
     }
     if(v.phase==='bet'&&(!bo||BigInt(v.pot)<=0n)||v.phase==='next'&&(bo||BigInt(v.pot)<=0n)||
       v.phase==='decision'&&(v.mode!=='endless'||v.wins<7||BigInt(v.pot)<=0n)||v.phase==='closed'&&v.pot!=='0')return null;
     if(v.hand!==null){
-      if(!v.hand||v.hand.phase!=='closed'||!Object.hasOwn(bjPay,v.hand.outcome))return null;
+      if(!v.hand||v.hand.phase!=='closed'||!bjOutcomes.has(v.hand.outcome))return null;
       try{
         if(v.hand.player.length<2||v.hand.dealer.length<2||v.hand.player.length+v.hand.dealer.length>52)return null;
         Blackjack.score(v.hand.player);Blackjack.score(v.hand.dealer);
@@ -625,10 +665,11 @@ const Blackjack=(()=>{
   }
   function bjResolve(t,hand){
     t.hand=hand;t.phase='hand';
-    if(hand.phase!=='closed')return;
-    // Persist the result but never keep an already-consumed shoe at the table.
+    if(hand.phase!=='closed'){t.shoe=null;return;}
+    // The live hand owns the shoe until settlement; only the remaining cards carry over.
+    t.shoe=t.fate?[...hand.deck]:null;
     t.hand={player:hand.player,dealer:hand.dealer,phase:'closed',outcome:hand.outcome};
-    const bo=t.mode==='bo3', amount=bjLimit(BigInt(t.stake)*bjPay[hand.outcome]/2n);
+    const bo=t.mode==='bo3', stake=BigInt(t.stake),amount=bjReturn(stake,hand.outcome,t.fate);
     if(hand.outcome==='loss')t.losses++;
     else if(hand.outcome!=='push')t.wins=Math.min(Number.MAX_SAFE_INTEGER,t.wins+1);
     t.pot=String(bjLimit((bo?BigInt(t.pot):0n)+amount));
@@ -839,6 +880,11 @@ const Blackjack=(()=>{
   E.abyssTier=()=>[.2,.4,.6,.8].filter(n=>s.abyss.sales>=TIDE_SALE_LIMIT*n).length;
   E.bjUnlocked=bjUnlock;
   E.bjScore=Blackjack.score;
+  E.bjRules=fate=>{
+    const rule=bjFates[fate?.id||'standard'];
+    const fmtRate=n=>String(n/100n)+(n%100n?'.'+String(n%100n).padStart(2,'0').replace(/0$/,''):'');
+    return {name:rule.name,tag:rule.tag,win:fmtRate(rule.win),blackjack:fmtRate(rule.blackjack)};
+  };
   E.bjFormat=str=>{
     const n=BigInt(str), cents=String(n%100n).padStart(2,'0');
     return '$'+(n/100n).toLocaleString('en-US')+(cents==='00'?'':'.'+cents);
@@ -847,18 +893,25 @@ const Blackjack=(()=>{
     const table=s.blackjack, ratios=chip?bjChipRatios:bjRatios, ratio=Object.hasOwn(ratios,part)?ratios[part]:null;
     return ratio?String((chip&&table?BigInt(table.pot):bjCents(s.money))/ratio):'0';
   };
-  E.bjMove=(verb,a,b)=>{
+  E.bjMove=(verb,a,b,withFate=false)=>{
     const fail=text=>({ok:false,text});
     if(!workerWriteAllowed())return fail('存档暂不可写，请刷新至最新存档。牌桌不会改变。');
     const prior=s.blackjack, oldCash=s.money, oldEarned=s.stats.earned, oldMillion=s.abyss.millionReached;
     let t=prior?{...prior}:null;
-    const deal=()=>Blackjack.deal(); // Generate and persist the new shoe before exposing a card.
+    const refill=()=>Blackjack.deck(Math.random,t.fate?.extras||[]);
+    const deal=()=>{
+      if(!t.fate)return Blackjack.deal();
+      const remaining=t.shoe||[];
+      return Blackjack.deal(remaining.length<4?[...remaining,...refill()]:remaining);
+    };
     if(verb==='join'){
       if((t&&t.phase!=='closed')||!bjUnlock(a)||!Object.hasOwn(bjRatios,b))return fail('这张桌暂时不能入场。');
       const funds=bjCents(s.money), amount=funds/bjRatios[b];
       if(amount<1n)return fail('这档金额不足 $0.01。');
       const stake=String(amount);
-      t={mode:a,phase:'bet',amount:stake,pot:stake,stake:'0',paid:'0',wins:0,losses:0,hand:null};
+      const fate=withFate?bjDrawFate():null;
+      t={mode:a,phase:'bet',amount:stake,pot:stake,stake:'0',paid:'0',wins:0,losses:0,hand:null,fate,shoe:null};
+      if(fate)t.shoe=refill();
       s.money=bjDollars(funds-amount);
       if(a!=='bo3'){t.stake=stake;bjResolve(t,deal());}
     }else if(verb==='bet'&&t?.mode==='bo3'&&t.phase==='bet'&&Object.hasOwn(bjChipRatios,a)){
@@ -866,7 +919,7 @@ const Blackjack=(()=>{
       if(bet<1n)return fail('这档筹码不足 $0.01。');
       t.stake=String(bet);t.pot=String(BigInt(t.pot)-bet);bjResolve(t,deal());
     }else if((verb==='hit'||verb==='stand')&&t?.phase==='hand'){
-      const hand=Blackjack[verb](t.hand);
+      const hand=Blackjack[verb](t.hand,refill);
       if(hand===t.hand)return fail('本手不能继续操作。');
       bjResolve(t,hand);
     }else if(verb==='next'&&(t?.phase==='next'||t?.phase==='decision')){
@@ -2969,7 +3022,7 @@ function renderBlackjackCards(cards,{hidden=false,pollution=0,animateFrom=Infini
   }
   return frag;
 }
-let bjMode="bo3", bjPart=null, bjDisplay=null, bjPriorHand=null, bjMessage="";
+let bjMode="bo3", bjPart=null, bjDisplay=null, bjPriorHand=null, bjMessage="", bjReveal=null;
 const bjModes={
   bo3:["三局两胜 · 筹码桌","率先赢 2 手离桌。先输 2 手或筹码见底，就结算剩余筹码。","解锁日本宇和岛 Akoya"],
   roll3:["3 单滚球","连赢 3 单才能兑现。每一单自动押上全部滚球池，输一单清空。","解锁日本宇和岛 Akoya"],
@@ -2995,6 +3048,18 @@ function renderBlackjack(){
       elements.push(heading);
     }
     if(t){
+      const rule=E.bjRules(t.fate);
+      if(t.fate){
+        const total=52+t.fate.extras.length;
+        const remaining=(t.phase==="hand"?t.hand.deck:t.shoe).length;
+        const panel=node("aside",undefined,"bj-fate"+(bjReveal===t?" bj-fate--reveal":""));
+        panel.setAttribute("aria-label","命运卡与牌堆");
+        panel.append(node("strong","命运卡 · "+rule.name),
+          node("span",t.fate.extras.length?"+"+t.fate.extras.length+" 张 "+rule.tag:"无额外牌 · 标准 52 张"),
+          node("span","牌堆剩余 "+remaining+" / "+total+" 张"),
+          node("span","净盈利：赢牌 ×"+rule.win+"｜天胡 ×"+rule.blackjack+"（另返本金）"));
+        elements.push(panel);
+      }
       const status=node("div",undefined,"bj-stats");
       status.append(
         metric("现金（桌外）",E.bjFormat(E.bjQuote("100"))),
@@ -3018,8 +3083,8 @@ function renderBlackjack(){
         }
         elements.push(felt);
         const notes={
-          blackjack:"天胡黑杰克！盈利按 3:2 结算（另返本金）。",
-          win:"赢下这手！盈利按 1:1 结算（另返本金）。",
+          blackjack:t.fate?"天胡黑杰克！净盈利为押注 ×"+rule.blackjack+"（另返本金）。":"天胡黑杰克！盈利按 3:2 结算（另返本金）。",
+          win:t.fate?"赢下这手！净盈利为押注 ×"+rule.win+"（另返本金）。":"赢下这手！盈利按 1:1 结算（另返本金）。",
           push:"平局（Push）。退回本手押注，不计输赢；重开本手。",
           loss:t.mode==="bo3"?"输掉这手。":"输掉这单，本轮滚球池清空。",
         };
@@ -3051,7 +3116,10 @@ function renderBlackjack(){
         input.append(pick);
       }
       elements.push(input);
-      controls.append(bjButton(bjMode==="bo3"?"确认带入筹码":"确认开滚","join",undefined,!bjPart||E.bjQuote(bjPart)==="0","primary"));
+      const blocked=!bjPart||E.bjQuote(bjPart)==="0";
+      controls.append(bjButton(bjMode==="bo3"?"确认带入筹码":"确认开滚","join",undefined,blocked,"primary"),
+        bjButton("入场抽卡开局","join-fate",undefined,blocked,"bj-fate-button"));
+      elements.push(node("p","可选：入场时等概率抽 1 张命运卡，整轮沿用该牌库与倍率。确认即扣除选定金额。","muted"));
     }else if(t.phase==="bet"){
       for(const [part,label] of [["25","押 1/4"],["50","押 1/2"],["100","全部押上"]]){
         const amount=E.bjQuote(part,true);
@@ -3079,9 +3147,13 @@ function blackjackClick(verb,key){
   if(verb==="mode"){if(E.bjUnlocked(key)){bjMode=key;bjPart=null;}}
   else if(verb==="choose"){bjPart=key;}
   else{
-    const r=verb==="join"?E.bjMove(verb,bjMode,bjPart):E.bjMove(verb,key);
+    const joining=verb==="join"||verb==="join-fate";
+    const r=joining?E.bjMove("join",bjMode,bjPart,verb==="join-fate"):E.bjMove(verb,key);
     if(!r.ok){bjMessage=r.text;localNotice(r.text,false);}
-    else if(verb==="join")bjPart=null;
+    else if(joining){
+      bjPart=null;
+      if(verb==="join-fate"){bjReveal=E.s.blackjack;bjDisplay=null;}
+    }
   }
   renderHud();renderBlackjack();abyssRender();
 }
@@ -3560,7 +3632,7 @@ function abyssRender(){
     lastTide=tier;document.body.dataset.tide=tier;
     document.querySelector(".brand").classList.toggle("abyss-brand-on",brand);
     $("abyss-favicon").href="data:image/svg+xml,"+encodeURIComponent(svgIcon(brand));
-    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.4");
+    document.title=(brand?"珍珠大亨 · 井底来信":"珍珠大亨 · Pearl Tycoon V3.5");
     if(!tier)clearSignals();
   }
   // Never redraw the tutorial illustration mid-animation.
